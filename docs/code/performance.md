@@ -75,7 +75,7 @@ _&#x53;oftware Modules_
 
 ## Weak scaling ARCHER2
 
-In _Weak scaling_ the problem size and the number of cores increases, so that each cores handles the same amount of work.
+In _Weak scaling_ the problem size and the number of cores increase, so that each core handles the same amount of work.
 
 The test case is a TGV Mach=1.25, Re=1600, with fix CFL=0.3 using TENO5.\
 The initial mesh 256 x 256 x 256, doubling the cell count every time the number of cores is doubled.

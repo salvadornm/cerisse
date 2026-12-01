@@ -14,7 +14,7 @@ Use the [examples](https://github.com/salvadornm/cerisse/tree/cerisse2/exm) as a
 
 ## Problem parameters
 
-The code requires a **ProbParm** structure, which is passed to user deifned functions and allows to centralised one place where varibles are stored.
+The code requires a **ProbParm** structure, which is passed to user defined functions and allows to centralised one place where variables are stored.
 
 ```cpp
 struct ProbParm {
@@ -28,7 +28,7 @@ struct ProbParm {
 ```
 
 {% hint style="info" %}
-The file uses thet AMReX type Real instead of floats, which can be single or double precision. Check `GNU_Makefile`for set-up [makefile.md](makefile.md "mention")
+The file uses the AMReX type Real instead of floats, which can be single or double precision. Check `GNU_Makefile`for set-up [makefile.md](makefile.md "mention")
 {% endhint %}
 
 ### Global Constants
@@ -39,10 +39,10 @@ In some cases in convenient to defined a a few global constants , such as
 static constexpr Real Reynolds = 3000.0;  
 ```
 
-These constants are defined as `static constexpr`, allowing them to be evaluated at compile time. This makes them efficient for use in other compile-time expressions. Global constants can be utilized within methods, the **ProbParm** structure, and as parameters to methods Unlike the **ProbParm** structure, global constants are directly accessible in all user-defined functions.
+These constants are defined as `static constexpr`, allowing them to be evaluated at compile time. This makes them efficient for use in other compile-time expressions. Global constants can be utilised within methods, the **ProbParm** structure, and as parameters to methods Unlike the **ProbParm** structure, global constants are directly accessible in all user-defined functions.
 
 {% hint style="info" %}
-By default Cerisse uses SI units (unlike PeleC) or no-units, include the file header `Constants.h` to access conversion factors (CGS to SI and viceversa) as well as universal constants with appropiate precision.
+By default Cerisse uses SI units (unlike PeleC) or no-units, include the file header `Constants.h` to access conversion factors (CGS to SI and vice versa) as well as universal constants with appropriate precision.
 {% endhint %}
 
 ## Themodynamic and Transport Closures
@@ -71,7 +71,7 @@ Some transport and thermodynamic models require additional user-defined paramete
 
 Available options for **`closures_dt`** are listed below. All quantities are expressed in SI units.
 
-<table><thead><tr><th width="236.10546875">Closure</th><th width="122.94140625">Options</th><th width="176.984375" align="center">defaults</th><th>Description</th></tr></thead><tbody><tr><td><code>indicies_t</code></td><td>no</td><td align="center">-</td><td>defines the <strong>variable indexing</strong> used by the solver. It specifies the layout of conserved variables, primitive variables transport coefficients, and compile-time constants such as the number of equations, ghost cells,</td></tr><tr><td><code>indicies_stat_t</code></td><td>no</td><td align="center">-</td><td><code>indicies_stat_t</code> extends <code>indicies_t</code> to define the indexing and storage layout for statistical quantities. It adds compile-time constants specifying which flow statistics are recorded (and the total number of statistical variables)</td></tr><tr><td><code>visc_suth_t</code></td><td>no</td><td align="center"><br><span class="math">\mu =1.458\cdot 10^{-6}</span> at<br><span class="math">T=110.4</span></td><td>Sutherland Viscosity</td></tr><tr><td><code>cond_suth_t</code></td><td>no</td><td align="center"><br><span class="math">\lambda =2.495 \cdot 10^{-3}</span> at <span class="math">T=194</span></td><td>Sutherland Conductivity</td></tr><tr><td><code>visc_const_t</code></td><td>viscosity</td><td align="center"><span class="math">\mu= 1.85 \cdot 10^{-5}</span></td><td>Constant Viscosity</td></tr><tr><td><code>cond_const_t</code></td><td>conductivity</td><td align="center"><span class="math">\lambda = 0.0262</span></td><td>Constant Conductivity</td></tr><tr><td><code>transport_const_t</code></td><td>viscosity/<br>conductivity</td><td align="center"><span class="math">\mu = 1.85 \cdot 10^{-5}</span> and <span class="math">\lambda = 0.0262</span></td><td>Constant Viscosity and <a data-footnote-ref href="#user-content-fn-1">Conductivity</a></td></tr><tr><td><code>transport_Pele_t</code></td><td>indicies_t</td><td align="center">-</td><td>Used for <strong>PelePhysics</strong> </td></tr><tr><td><code>calorifically_perfect_gas_t</code></td><td>indicies_t</td><td align="center">-</td><td>Perfect gas</td></tr><tr><td><code>multispecies_pele_gas_t</code></td><td>indicies_t</td><td align="center">-</td><td>Used for <strong>PelePhysics</strong> </td></tr><tr><td><code>Smagorinsgky_t</code></td><td>parm, indicies_t</td><td align="center">check <a href="options.md#smagorinsky_t-wale_t">LES options</a></td><td>classical <strong>Smagorinsky subgrid-scale LES model</strong>, which represents unresolved turbulence through an eddy viscosity proportional to the local strain rate magnitude and the square of the filter width</td></tr><tr><td><code>WALE_t</code></td><td>parm, indicies_t</td><td align="center">check <a href="options.md#smagorinsky_t-wale_t">LES options</a></td><td>implements the <strong>Wall-Adapting Local Eddy-viscosity (WALE)</strong> LES model. It computes a subgrid eddy viscosity from local velocity-gradient invariants</td></tr><tr><td><code>TFM_t</code></td><td>parm, indicies_t<br><br>(parm will be ignored)</td><td align="center">check <a href="options.md#tfm_t">TFM options</a><br>-can be defined input, it requires other options</td><td>implements the <strong>Thickened Flame Model (TFM)</strong> / <strong>Artificially Thickened Flame (ATF)</strong> approach for LES combustion. It applies a dynamic flame sensor, flame thickening, and wrinkling-based efficiency correction.</td></tr><tr><td><code>PaSR_t</code></td><td>parm, indicies_t</td><td align="center">check <a href="options.md#pasr">PaSR options</a><br>-can be defined input, it requires other options</td><td>implements the <strong>Partially Stirred Reactor (PaSR)</strong> combustion model, which accounts for turbulence–chemistry interaction by limiting reaction rates according to the relative mixing and chemical time scales, representing finite-rate chemistry in partially mixed turbulent flows.</td></tr></tbody></table>
+<table><thead><tr><th width="236.10546875">Closure</th><th width="122.94140625">Options</th><th width="176.984375" align="center">defaults</th><th>Description</th></tr></thead><tbody><tr><td><code>indicies_t</code></td><td>no</td><td align="center">-</td><td>defines the <strong>variable indexing</strong> used by the solver. It specifies the layout of conserved variables, primitive variables, transport coefficients, and compile-time constants such as the number of equations, ghost cells,</td></tr><tr><td><code>indicies_stat_t</code></td><td>no</td><td align="center">-</td><td><code>indicies_stat_t</code> extends <code>indicies_t</code> to define the indexing and storage layout for statistical quantities. It adds compile-time constants specifying which flow statistics are recorded (and the total number of statistical variables)</td></tr><tr><td><code>visc_suth_t</code></td><td>no</td><td align="center"><br><span class="math">\mu =1.458\cdot 10^{-6}</span> at<br><span class="math">T=110.4</span></td><td>Sutherland Viscosity</td></tr><tr><td><code>cond_suth_t</code></td><td>no</td><td align="center"><br><span class="math">\lambda =2.495 \cdot 10^{-3}</span> at <span class="math">T=194</span></td><td>Sutherland Conductivity</td></tr><tr><td><code>visc_const_t</code></td><td>viscosity</td><td align="center"><span class="math">\mu= 1.85 \cdot 10^{-5}</span></td><td>Constant Viscosity</td></tr><tr><td><code>cond_const_t</code></td><td>conductivity</td><td align="center"><span class="math">\lambda = 0.0262</span></td><td>Constant Conductivity</td></tr><tr><td><code>transport_const_t</code></td><td>viscosity/<br>conductivity</td><td align="center"><span class="math">\mu = 1.85 \cdot 10^{-5}</span> and <span class="math">\lambda = 0.0262</span></td><td>Constant Viscosity and <a data-footnote-ref href="#user-content-fn-1">Conductivity</a></td></tr><tr><td><code>transport_Pele_t</code></td><td>indicies_t</td><td align="center">-</td><td>Used for <strong>PelePhysics</strong> </td></tr><tr><td><code>calorifically_perfect_gas_t</code></td><td>indicies_t</td><td align="center">-</td><td>Perfect gas</td></tr><tr><td><code>multispecies_pele_gas_t</code></td><td>indicies_t</td><td align="center">-</td><td>Used for <strong>PelePhysics</strong> </td></tr><tr><td><code>Smagorinsgky_t</code></td><td>parm, indicies_t</td><td align="center">check <a href="options.md#smagorinsky_t-wale_t">LES options</a></td><td>classical <strong>Smagorinsky subgrid-scale LES model</strong>, which represents unresolved turbulence through an eddy viscosity proportional to the local strain rate magnitude and the square of the filter width</td></tr><tr><td><code>WALE_t</code></td><td>parm, indicies_t</td><td align="center">check <a href="options.md#smagorinsky_t-wale_t">LES options</a></td><td>implements the <strong>Wall-Adapting Local Eddy-viscosity (WALE)</strong> LES model. It computes a subgrid eddy viscosity from local velocity-gradient invariants</td></tr><tr><td><code>TFM_t</code></td><td>parm, indicies_t<br><br>(parm will be ignored)</td><td align="center">check <a href="options.md#tfm_t">TFM options</a><br>Can be defined in the input file, it requires other options</td><td>implements the <strong>Thickened Flame Model (TFM)</strong> / <strong>Artificially Thickened Flame (ATF)</strong> approach for LES combustion. It applies a dynamic flame sensor, flame thickening, and wrinkling-based efficiency correction.</td></tr><tr><td><code>PaSR_t</code></td><td>parm, indicies_t</td><td align="center">check <a href="options.md#pasr">PaSR options</a><br>Can be defined in the input file, it requires other options</td><td>implements the <strong>Partially Stirred Reactor (PaSR)</strong> combustion model, which accounts for turbulence–chemistry interaction by limiting reaction rates according to the relative mixing and chemical time scales, representing finite-rate chemistry in partially mixed turbulent flows.</td></tr></tbody></table>
 
 ### Passing Arguments
 
@@ -114,7 +114,7 @@ In practice, **`closures_dt`** bundles these selected models into a single type,
 
 ## Numerical Method and Equations
 
-The namespace PROB needs to define as well the **rhs\_dt** template, which defines which tre,s in the equatison to solve and how. In general
+The namespace PROB needs to define as well the **rhs\_dt** template, which defines which tre,s in the equation to solve and how. In general
 
 $$
 \frac{\partial U}{\partial t} = \mbox{RHS}(U) = \mbox{Euler} + \mbox{Diffusive} + \mbox{Source}
@@ -152,9 +152,9 @@ Not all options available yet !!
 
 **source** options in _**rhs\_dt**_ (October 2024)
 
-<table><thead><tr><th width="201">diffusive</th><th width="84">Options</th><th width="81.1328125" align="center">IBM</th><th align="center">defaults</th><th>Description</th></tr></thead><tbody><tr><td><code>reactor_t</code></td><td>yes</td><td align="center">yes</td><td align="center">-</td><td>PelePhysics chemcail raection</td></tr><tr><td><code>user_source_t</code></td><td>no</td><td align="center">yes</td><td align="center">-</td><td>user-given source term</td></tr><tr><td><code>no_source_t</code></td><td>no</td><td align="center">yes</td><td align="center">0</td><td>0 (no source term part)</td></tr></tbody></table>
+<table><thead><tr><th width="201">diffusive</th><th width="84">Options</th><th width="81.1328125" align="center">IBM</th><th align="center">defaults</th><th>Description</th></tr></thead><tbody><tr><td><code>reactor_t</code></td><td>yes</td><td align="center">yes</td><td align="center">-</td><td>PelePhysics chemical reaction</td></tr><tr><td><code>user_source_t</code></td><td>no</td><td align="center">yes</td><td align="center">-</td><td>user-given source term</td></tr><tr><td><code>no_source_t</code></td><td>no</td><td align="center">yes</td><td align="center">0</td><td>0 (no source term part)</td></tr></tbody></table>
 
-The optiosn are often added by **struct**, for example to add in  `reconshllc_t`  options :
+The options are often added by **struct**, for example to add in  `reconshllc_t`  options :
 
 {% code overflow="wrap" %}
 ```cpp
@@ -192,7 +192,7 @@ prob_initdata(int i, int j, int k, Array4<Real> const &state,
               ProbParm const &prob_parm) {
 ```
 
-In most examples, a few auxiliar definitions follow that extract the size the domain and allow to define the spatial coordinate _x_ (and _y_ and _z_) of the cell
+In most examples, a few auxiliary definitions follow that extract the size of the domain and define the spatial coordinate _x_ (and _y_ and _z_) of the cell
 
 ```cpp
   const Real *prob_lo = geomdata.ProbLo();
@@ -217,7 +217,7 @@ This allow to define, for example, different condition depending on the _x_ coor
   Real et = Pt / (cls.gamma - Real(1.0));
 ```
 
-The function needs to fille the `state` array, where the conservative variables exist. The index **URHO**, **UMX** are defined in the template `indicies_t` and are accessed through the class as `cls.URHO` and so on.
+The function needs to fill the `state` array, where the conservative variables exist. The index **URHO**, **UMX** are defined in the template `indicies_t` and are accessed through the class as `cls.URHO` and so on.
 
 ```cpp
   state(i, j, k, cls.URHO) = rhot;

@@ -15,7 +15,7 @@ After compiling using `make` to run type
 ```
 $ ./main1d.gnu.MPI.ex inputs
 ```
-It should run very fast (<1 secs, depending on machine)
+It should run very fast (less than 1 second, depending on the machine)
 The results can be seen by
 
 ```

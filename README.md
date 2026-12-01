@@ -8,14 +8,14 @@
 
 - LES/DNS
 
-- Parallelization using MPI and GPU using AMReX
+- Parallelisation using MPI and GPU using AMReX
 
 - Adaptive Mesh Refinement using AMReX
 
 - Complex Geometries using Immersed/Embedded Boundaries
 
-- Customizable Thermodynamics or Complex Chemistry using PelePhysics
+- Customisable Thermodynamics or Complex Chemistry using PelePhysics
 
 ## Documentation
 
-To install check documentation Gitbook page or [Quickstart](docs/quickstart.md)
+For installation instructions, see the GitBook documentation or [Quickstart](docs/quickstart.md)

@@ -97,7 +97,7 @@ This test involves a **Mach 10** shock wave incident at 30 degrees (with adiabat
 
 ### Boundary Condition Implementation
 
-This test case is an example on how to incorporate complex boundary conditions using the `bcnormal` function. For example, to define manually the south boundary condition in `prob.h`
+This test case is an example of how to incorporate complex boundary conditions using the `bcnormal` function. For example, to define manually the south boundary condition in `prob.h`
 
 ```cpp
     case  2:  // SOUTH
@@ -123,9 +123,9 @@ This test case is an example on how to incorporate complex boundary conditions u
 
 ### Results
 
-The density iso-contours and mesh refinement looks like:
+The density iso-contours and mesh refinement look like:
 
-<figure><img src=".gitbook/assets/shock_reflec.png" alt="" width="563"><figcaption><p>Grid refinement for the Shock reflection case, with denisty iso-contours in red</p></figcaption></figure>
+<figure><img src=".gitbook/assets/shock_reflec.png" alt="" width="563"><figcaption><p>Grid refinement for the Shock reflection case, with density iso-contours in red</p></figcaption></figure>
 
 Comparing 3 and 6 refinement levels. Detail Due to the increased resolution, a Kelvin-Helmholtz rollup can be seen along the principal slip line
 
@@ -135,7 +135,7 @@ Comparing 3 and 6 refinement levels. Detail Due to the increased resolution, a K
 
 ## Heat Diffusion
 
-This test examines AMR behavior in a temperature diffusion problem with an initial condition defined as:
+This test examines AMR behaviour in a temperature diffusion problem with an initial condition defined as:
 
 $$
 T =  T_0 + \Delta T  \exp(-r/\delta)^2
@@ -147,7 +147,7 @@ with $$T_0 = 300$$ and $$\Delta T = 100$$ , $$\delta$$ somehow determines the "w
 | -------- | :-----------------: | ----------------------: |
 | gcc 14.2 | **64x64**(2 levels) | 200 steps (t=0.02), AMR |
 
-This test case includes only a diffusion term and, as a result, does not conserve mass, momentum, or energy. The initial temperature pulse generates a non-periodic velocity field. This example is designed to assess the performance of the diffusion and heat flux modeling, rather than to represent a real-world scenario. It is important to note that the simulation will fail if heat is allowed to reach the boundaries.
+This test case includes only a diffusion term and, as a result, does not conserve mass, momentum, or energy. The initial temperature pulse generates a non-periodic velocity field. This example is designed to assess the performance of the diffusion and heat flux modelling, rather than to represent a real-world scenario. It is important to note that the simulation will fail if heat is allowed to reach the boundaries.
 
 ### Results
 
@@ -177,13 +177,13 @@ The implementation is
 typedef rhs_dt<no_euler_t, viscous_t<methodparm_t, ProbClosures>, user_source_t<ProbClosures> > ProbRHS;
 ```
 
-The results are compared to the analytical solution for a bulk **Reynolds number of 50**, a volumetric flow rate of 1 cubic meter per second, and a channel width of 1. This example also demonstrates the use of non-dimensional units by relating viscosity to the Reynolds number.
+The results are compared to the analytical solution for a bulk **Reynolds number of 50**, a volumetric flow rate of 1 cubic metre per second, and a channel width of 1. This example also demonstrates the use of non-dimensional units by relating viscosity to the Reynolds number.
 
 <figure><img src=".gitbook/assets/viscwall.png" alt=""><figcaption><p>Axial velocity calculated with Cerisse compared to analytical expression</p></figcaption></figure>
 
 ## Supersonic flow Forward Step
 
-This example examines the behaviour of EBM in simple canonical case (located in `exm/forward_step`) The test consists of a supersonic flow in a channel at **Mach 3** , with facing a step of height **0.2 h**, where h is the channel height. The flow configuration is the same used by [Woodward and Colella (1984)](https://www.sciencedirect.com/science/article/abs/pii/0021999184901426) and the main parameters are summarised below (using non-dimensional units)
+This example examines the behaviour of EBM in a simple canonical case (located in `exm/forward_step`). The test consists of a supersonic flow in a channel at **Mach 3**, encountering a step of height **0.2 h**, where h is the channel height. The flow configuration is the same as that used by [Woodward and Colella (1984)](https://www.sciencedirect.com/science/article/abs/pii/0021999184901426) and the main parameters are summarised below (using non-dimensional units)
 
 | parameter | value |
 | --------- | ----- |
@@ -223,7 +223,7 @@ The main parameters are summarised below
 | $$T_0$$   | 223 K   |
 | Mach      | 6       |
 
-where a perfect gas with $$\gamma=1.4$$ and molecular weight of 28.96 kg/kmol, is used. The cylinder has 0.5 m in diameter. The simulation runs until time equals **3 ms** . The case is run fixing the CFL number and the total number of steps is around 640 with largest CFL.
+where a perfect gas with $$\gamma=1.4$$ and molecular weight of 28.96 kg/kmol, is used. The cylinder is 0.5 m in diameter. The simulation runs until time equals **3 ms** . The case is run fixing the CFL number and the total number of steps is around 640 with largest CFL.
 
 <figure><img src=".gitbook/assets/cylinderAMR.png" alt=""><figcaption><p>Figure 4: Density distribution around a cylinder in Mach 6 flow, shown with overlaid computational mesh. Base mesh 80 x 160 with 3 levels of refinement next to cylinder and density gradients</p></figcaption></figure>
 
@@ -233,7 +233,7 @@ This implies that, without any form of redistribution, the CFL number may need t
 
 <figure><img src=".gitbook/assets/cylindernumerics.png" alt=""><figcaption><p>Figure 5: Snapshot using different numerical methods. The base mesh is 80 × 160, with two levels of refinement applied near the cylinder and in regions of strong density gradients</p></figcaption></figure>
 
-## Von-Karmann vortex behind a square cylinder
+## Von Kármán vortex behind a square cylinder
 
 The set-up (located in `exm/ebm/cylinder_visc`) where a flow of **Mach=0.5** and **Reynolds=100**. The wall is maintained isothermal with a wall temperature approximately 5.2 times the free stream.\
 The mesh consists of a 400 x 200 mesh, with two levels of refinement close to the body.\
@@ -249,7 +249,7 @@ $ python plot.py
 
 ## Planar Flame
 
-The set-up (located in `exm/planar_flame`) corresponds to a freely propagating two-dimensional hydrogen-air premixed flame at **0.5** equivalence ratio.
+The set-up (located in `exm/planar_flame`) corresponds to a freely propagating two-dimensional hydrogen-air premixed flame at an equivalence ratio of **0.5**.
 
 The unburned-gas parameters are (1 atm at 298 K):
 
@@ -280,7 +280,7 @@ by the addition of the following lines in `prob.h`
     }
 ```
 
-The `void prob_initdata` function has an additional argument`Utility* util = nullptr` that passes the Utility and the line in `GNUmakefile`:
+The `void prob_initdata` function has an additional argument `Utility* util = nullptr` that passes the Utility and the line in `GNUmakefile`:
 
 ```
 USE_UTILITIES = TRUE
@@ -298,7 +298,7 @@ pmf.do_cellAverage = 1
 pmf.v = 1
 ```
 
-TThe last entries specify the required utility (**PMF**) and options (file name, average, etc).\
+The last entries specify the required utility (**PMF**) and options (file name, average, etc).\
 It follows [PelePhysics Utility](https://pelephysics.readthedocs.io/en/latest/Utility.html)
 
 {% hint style="danger" %}

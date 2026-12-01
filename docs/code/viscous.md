@@ -12,10 +12,10 @@ The main objective of this class is to provide the function `dflux()` (or `dflux
 
 ## Summary
 
-### **1. Class Template and Initialization**
+### **1. Class Template and Initialisation**
 
 * The class is templated on `param` and `cls_t`, allowing flexibility for different numerical orders and physics closures.
-* It initializes numerical coefficients (`CDcoef`, `INTcoef`) for discretization schemes.
+* It initialises numerical coefficients (`CDcoef`, `INTcoef`) for discretisation schemes.
 * The constructor `viscous_t()` calls `calc_CDcoeffs<param::order>()` to compute these coefficients.
 
 ### **2. Transport Property Calculation**
@@ -44,13 +44,13 @@ $$
 \vec{J}_k = \rho Y_k \vec{V}_k
 $$
 
-where the velocity (see defintion of equations in [Theory)](../theory/equations/dns.md#transport-fluxes)
+where the velocity (see definition of equations in [Theory)](../theory/equations/dns.md#transport-fluxes)
 
 $$
 \vec{V}_k = D_k \left[ \vec{\nabla} X_k +  \left(X_k - Y_k \right) \vec{\nabla}  \ln p \right]
 $$
 
-The implementation of Transport properties in [PelePhysics](https://pelephysics.readthedocs.io/en/latest/Transport.html) is based on [ERG](https://doi.org/10.1006/jcph.1995.1151) to compute mixture-averaged diffusivities for each species. All this is handled by PelePhysics through FUEGO model defined at compile time. There is no species tarnsport if only one species present.
+The implementation of Transport properties in [PelePhysics](https://pelephysics.readthedocs.io/en/latest/Transport.html) is based on [ERG](https://doi.org/10.1006/jcph.1995.1151) to compute mixture-averaged diffusivities for each species. All this is handled by PelePhysics through FUEGO model defined at compile time. There is no species transport if only one species present.
 
 ### Correction to maintain mass
 

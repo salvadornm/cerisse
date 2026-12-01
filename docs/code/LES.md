@@ -1,13 +1,13 @@
 # LES models
 
-This page explains how basic Large Eddy Simulation (LES) models are implemented in the `LES_t` class, defined in the`LES.h` file. The typical set-up is in `prob.h`
+This page explains how basic Large Eddy Simulation (LES) models are implemented in the `LES_t` class, defined in the `LES.h` file. The typical set-up is in `prob.h`
 
 ```cpp
 typedef closures_dt<indicies_t, visc_suth_t, cond_suth_t,
                     calorifically_perfect_gas_t<indicies_t>, Smagorinsky_t<LESparm_t,indicies_t> > ProbClosures;
 ```
 
-Where Smagorinsky is a LES-type template
+Where Smagorinsky is an LES-type template
 
 ```cpp
 template <typename param, typename cls_t>
@@ -40,7 +40,7 @@ struct LESparm_t {
 };
 ```
 
-The `defaultparm_t` option can still be selected by includinng `NumParam.h` (see default ioptions there)
+The `defaultparm_t` option can still be selected by including `NumParam.h` (see default options there)
 
 The LES-type template must contain several functions:
 
@@ -53,7 +53,7 @@ void compute_sgsterms( ... ,  Real& mu_T, Real& cond_T, Real& rhoD_T );
 void void tau_sgs(... , Real& tau_T );
 ```
 
-That provide the relevant sub-grid transport paramaters due to small scale mixing.\
+That provide the relevant sub-grid transport parameters due to small scale mixing.\
 These functions are called from `viscous.h`
 
 ## Smagorinsky
@@ -66,7 +66,7 @@ In the simplest Smagorinsky model, the sub-grid viscosity function is
   const GpuArray<Real, AMREX_SPACEDIM>& dxinv, const Real delta, Real& mu_T)
 ```
 
-This start by computing the velocity gradient tensor using central differences, given the LES order.
+This starts by computing the velocity gradient tensor using central differences, given the LES order.
 
 ```cpp
     const amrex::IntVect iv{AMREX_D_DECL(i, j, k)};
@@ -111,5 +111,5 @@ Therefore, _without changing the default value of GHOST POINTS(3)_
 * For order 6 evaluation of viscous derivatives, LES cannot be used
 
 {% hint style="warning" %}
-The default number of GHOST POINTS can be by changing `indicies_t` in the `prob.h` to the more general`indices_gent<>` passing the number of GHOST points as argument. Beware using this, as the number of GHOST points is used in many places, including I/O subroutines.
+The default number of ghost points can be changed by replacing `indicies_t` in the `prob.h` with the more general `indices_gent<>` passing the number of GHOST points as argument. Beware using this, as the number of GHOST points is used in many places, including I/O subroutines.
 {% endhint %}

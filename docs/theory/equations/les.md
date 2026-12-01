@@ -26,7 +26,7 @@ G(\mathbf{x}-\mathbf{x}',\Delta) =
 \right.
 $$
 
-Other filter kernels are possible (see [Pope's book](https://www.cambridge.org/highereducation/books/turbulent-flows/C58EFF59AF9B81AE6CFAC9ED16486B3A#overview) for more detail on LES filters). In the finite volume method, when the **filter width matches the local cell size** , _i.e._, $$\Delta= h$$ and the **filter used is the box filte**r; the _cell-averaged_ value of a variable is equivalent to its _filtered_ value.
+Other filter kernels are possible (see [Pope's book](https://www.cambridge.org/highereducation/books/turbulent-flows/C58EFF59AF9B81AE6CFAC9ED16486B3A#overview) for more detail on LES filters). In the finite volume method, when the **filter width matches the local cell size** , _i.e._, $$\Delta= h$$ and the **filter used is the box filter**r; the _cell-averaged_ value of a variable is equivalent to its _filtered_ value.
 
 For variable density flows it is convenient to introduce the mass-weighted Favre filtering operation :
 
@@ -50,7 +50,7 @@ $$
 \frac{\partial \overline{\rho} }{\partial t} + \frac{\partial \overline{\rho u_j} }{\partial x_j} = 0
 $$
 
-and using Favre weigthing
+and using Favre weighting
 
 $$
 \frac{\partial \bar{\rho} }{\partial t} + \frac{\partial \bar{\rho} \tilde{u}_j }{\partial x_j} = 0
@@ -63,7 +63,7 @@ $$
     \overline{\rho u_i u_j}}{\partial x_j} = -\frac{\partial \bar{p}}{\partial x_i} + \frac{\partial \overline{\tau}_{ij}}{\partial x_j}
 $$
 
-Using Favre weigthing
+Using Favre weighting
 
 $$
 \frac{\partial \bar{\rho} \widetilde{u}_i }{\partial t} + \frac{\partial \bar{\rho} \widetilde{u_i u_j}}{\partial x_j} = -\frac{\partial \bar{p}}{\partial x_i} + \frac{\partial \overline{\tau}_{ij}}{\partial x_j}
@@ -76,7 +76,7 @@ $$
 \overline{ \rho_k u_j }}{\partial x_j} = \frac{\partial \overline{J}_j^k}{\partial x_j} +  \overline{\rho \dot{\omega}_k}
 $$
 
-Using Favre weigthing
+Using Favre weighting
 
 $$
 \frac{\partial \bar{\rho} \bar{Y}_k }{\partial t} + \frac{\partial \bar{\rho}
@@ -122,7 +122,7 @@ $$
 $$
 
 with $$\tilde{S}_{ij}$$represents the filtered strain tensor and $$C_S$$ the **Smagorinsky constant,** with values between **0.1** and **0.2**.\
-&#x20;$$||\tilde{S}_{ij}|| = \sqrt{2 \tilde{S}_{ij} \tilde{S}_{ij} }$$ is the Frobenius norm of the filtered strain tensor. The length scale $$l_{sgs}= C_S \Delta$$ is a sub-grid length scale, which can be consider proportional to the integral length-scale $$\ell$$. The Smagorinsky model (and most gradeint models) assumes that small sub-grid scales are isotropic.
+&#x20;$$||\tilde{S}_{ij}|| = \sqrt{2 \tilde{S}_{ij} \tilde{S}_{ij} }$$ is the Frobenius norm of the filtered strain tensor. The length scale $$l_{sgs}= C_S \Delta$$ is a sub-grid length scale, which can be consider proportional to the integral length-scale $$\ell$$. The Smagorinsky model (and most gradient models) assumes that small sub-grid scales are isotropic.
 
 #### WALE Model
 
@@ -143,7 +143,7 @@ Model coefficient is in the range $$C_w = \sqrt{10.6} \cdot C_S = 0.325 - 0.5$$
 
 #### Diffusivity and heat
 
-The sub-grid transport of a scalar is splitted in
+The sub-grid transport of a scalar is split in
 
 $$
 \widetilde{u_j Y_k} =  \tilde{u}_j \tilde{Y}_k   -  D_{sgs} \frac{\partial \tilde{Y}_k}{\partial x_j}
@@ -175,7 +175,7 @@ $$
 
 To avoid computing the specific heat.  The ratio $$\text{Pr}/\text{Pr}_{sgs}$$ is often less than 1 in gases, with a common choice of 0.5/0.7  $$\approx$$**0.7**  . In general, if $${\text{Pr}}/{\text{Pr}_{sgs}} > 1$$, sub-grid turbulent eddies transport momentum more efficiently than heat (_vs. molecular case_). If $${\text{Pr}}/{\text{Pr}_{sgs}} < 1$$, sub-grid turbulent eddies transport momentum more efficiently than heat (_vs. molecular case_).\
 \
-The isotropic part of the sub-grid stress $$⅓ \tau_{kk}$$ is neglected in incompressible flows (absorved in the pressure)  and is often modelled using **Yoshizawa** model [\[2\]](les.md#references) in compressible flows&#x20;
+The isotropic part of the sub-grid stress $$⅓ \tau_{kk}$$ is neglected in incompressible flows (absorbed in the pressure)  and is often modelled using **Yoshizawa** model [\[2\]](les.md#references) in compressible flows&#x20;
 
 $$
 \tau_{kk} = \bar{\rho} C_I \Delta^2 ||\tilde{S}_{ij}||^2
@@ -189,10 +189,10 @@ $$
 
 with $$C_Y$$ taken as **0.0066** .
 
-### Other LES  stategies
+### Other LES  strategies
 
 Other LES approaches do not use gradient-type models. For example, **Implicit Large Eddy Simulation** (ILES) is a class of turbulence modelling techniques where **no explicit sub-grid scale  model is added**. Instead, the **numerical discretisation itself acts as the turbulence model**. ILES assumes that a carefully chosen numerical scheme (e.g., monotonicity-preserving, shock-capturing, or flux-limited) can do this naturally. ILES is very sensitive to mesh and numerics,  and it may show more numerical dissipation at small scales[\[4\]](les.md#references). However, with  appropriate schemes,  they can recover the correct total energy decay rate. Similarly, using explicit sub-grid models close to shocks is not recommended.\
-To select this model in Cerisse  ran DNS with appropiate numerics (for example [WENO-type schemes](numerical-methods.md)).\
+To select this model in Cerisse  ran DNS with appropriate numerics (for example [WENO-type schemes](numerical-methods.md)).\
 Alternatively, joint velocity LES-PDF models [\[5\]](les.md#references) do not need gradient-type sub-grid models (see [Turbulent Combustion modelling](turbcomb.md) for a more detailed description)
 
 ### Other unknowns

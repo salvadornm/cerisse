@@ -1,5 +1,5 @@
 
-This test (located in ```exm/covo```) consist of the convection of a two-dimensional vortex in an ideal gas under Mach = 0.1 using Euler equations. The physical parameters are defined following Onera’s original definition.
+This test (located in ```exm/covo```) consists of the convection of a two-dimensional vortex in an ideal gas under Mach = 0.1 using Euler equations. The physical parameters are defined following Onera’s original definition.
 
 The vortex in the centre of the domain is defined by the stream function
 
@@ -7,7 +7,7 @@ $$
 \Psi =  \Gamma \exp(-r/R)^2
 $$
 
-where *r* is relative to the initial positio of the vortex (x0,y0).
+where *r* is relative to the initial position of the vortex (x0,y0).
 The velocity is therefore
 
 $$
@@ -46,7 +46,7 @@ The parameters for the test are:
 | beta       | 0.04  |
 |------------|------------|
 
-where **beta* represents the strength of the vortex such that:
+where **beta** represents the strength of the vortex such that:
 
 $$
 \Gamma =  \beta U_0 R \sqrt{ \exp(1)}
@@ -79,12 +79,12 @@ The results after **five** flow through times for the Riemann-solver with MUSCL 
 
 ![covoplot](images/covo.png)
 
-which show strong disspation.
+which show strong dissipation.
 Using the skew-symmetric 4th-order central scheme (without any high-frequency damping), the results exhibit less dissipation.
 
 ![covoplot2](images/covo_skew.png)
 
-The distribution of vertical velocity can be seeen
+The distribution of vertical velocity can be seen
 ![covot0](images/covo_vel.png)
 
 

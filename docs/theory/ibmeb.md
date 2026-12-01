@@ -8,9 +8,9 @@ Embedded/Immersed boundary methods enable the representation of complex geometri
 
 ## Immersed Boundaries
 
-Immersed Boundaries, or **Ghost-Point Immersed Boundary Methods**, originate from finite difference discretization and are not inherently designed to ensure discrete conservation at the embedded boundary. These methods approximate the nearest point to the embedded boundary, known as the ghost point/cell, in a way that ensures the correct boundary flux is satisfied.
+Immersed Boundaries, or **Ghost-Point Immersed Boundary Methods**, originate from finite difference discretisation and are not inherently designed to ensure discrete conservation at the embedded boundary. These methods approximate the nearest point to the embedded boundary, known as the ghost point/cell, in a way that ensures the correct boundary flux is satisfied.
 
-<figure><img src="../.gitbook/assets/ibm.png" alt=""><figcaption><p>Sketch of IBM methodology. The wall point (WP)  and interpolation points (IP) are used to determine the value at the ghost point (GP). In green f luxes that need to be modify by reducing the order. Shadowed in pink, the  cells that affect the interpolation values to determine GP</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/ibm.png" alt=""><figcaption><p>Sketch of IBM methodology. The wall point (WP)  and interpolation points (IP) are used to determine the value at the ghost point (GP). Green marks fluxes that require a reduction in order. Shadowed in pink, the  cells that affect the interpolation values to determine GP</p></figcaption></figure>
 
 ## Embedded Boundaries
 
@@ -39,7 +39,7 @@ where the flux at the wall, $$F_{wall}$$ would be defined based on the boundary 
 
 ### Small cell problem and Redistribution
 
-In time-explicit methods for advancing hyperbolic conservation laws, a straightforward time discretization leads to a time step restriction of the form (assuming constant spacing):
+In time-explicit methods for advancing hyperbolic conservation laws, a straightforward time discretisation leads to a time step restriction of the form (assuming constant spacing):
 
 $$
 \Delta t_{max} < \frac{h \phi}{|u+c|_{max}}

@@ -21,9 +21,9 @@ $$
 \end{bmatrix}
 $$
 
-These are called the  **Euler fluxes**. If Euler fluxes are the only present, the resultant equations are the **Euler Equations.**
+These are called the  **Euler fluxes**. If only Euler fluxes are present, the resulting equations are the **Euler Equations.**
 
-$$\mathbf{F}_{visc}$$ represents the fluxes due to molecular transport (viscous streess, heat fluxes, mass disffusion, etc). While $$\mathbf{S}$$ is a generic source term. While combining these terms appropiately we can build differnt type of equations (check definition in [PROB](prob.md)), such as **Euler**, **Navier-Stokes**, **Reactive Navier-Stokes**, etc. The general equations can be seen in [DNS](theory/equations/dns.md) .
+$$\mathbf{F}_{visc}$$ represents the fluxes due to molecular transport (viscous stress, heat fluxes, mass diffusion, etc). While $$\mathbf{S}$$ is a generic source term. While combining these terms appropriately we can build different type of equations (check definition in [PROB](prob.md)), such as **Euler**, **Navier-Stokes**, **Reactive Navier-Stokes**, etc. The general equations can be seen in [DNS](theory/equations/dns.md) .
 
 ## Finite Volume Method
 

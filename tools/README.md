@@ -1,2 +1,2 @@
 
-Here are the Scripts, autom format, yt examples, etc ...
+This directory contains scripts, automatic formatting tools and yt examples.

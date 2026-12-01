@@ -16,7 +16,7 @@ $ls wrk
 GNUmakefile	inputs prob.h
 ```
 
-NOTE: is best to copy them from a similar example and then edit the file, this will ensure consistencty with examples. Nonetheless, the names of the `input` and `prob.h` files can change (but not the `GNUmakefile`). The configuration of the problem is splitted into three files.
+Copy the files from a similar example before editing them to keep the configuration consistent. Nonetheless, the names of the `input` and `prob.h` files can change (but not the `GNUmakefile`). The configuration of the problem is split into three files.
 
 <figure><img src=".gitbook/assets/setup.png" alt=""><figcaption><p>Overview of the typical file structure</p></figcaption></figure>
 
@@ -28,12 +28,12 @@ $$
 \frac{\partial U}{\partial t} = \mbox{RHS}(U)
 $$
 
-Here, $$U$$ represents a vector of conserved variables, while $$\mbox{RHS}(U)$$ is a general term that includes contributions from convectie(Euler) terms, viscous terms, and source terms. Any changes to this file require the code to recompile (by running `make`). The tab [PROB](prob.md) explains in detail the configuration of this file.
+Here, $$U$$ represents a vector of conserved variables, while $$\mbox{RHS}(U)$$ is a general term that includes contributions from convective(Euler) terms, viscous terms, and source terms. Any changes to this file require the code to recompile (by running `make`). The tab [PROB](prob.md) explains in detail the configuration of this file.
 
 ## Compiler options
 
-The second  configuration file is the `GNUMakefile`. This file controls general compiler options, as well as dimensions of the problem, precision and chemistry options (if **PelePhysics** used). Some of these options are pased to **AMReX**, to ensure that only the required memory will be used and therefore faster run times. This file should probably be changed only once for every new problem. Any changes to this file require the code to be recompiled from *scratch* (by running `make clean` and then `make` ).
+The second  configuration file is the `GNUMakefile`. This file controls general compiler options, as well as dimensions of the problem, precision and chemistry options (if **PelePhysics** used). Some of these options are passed to **AMReX**, to ensure that only the required memory will be used and therefore faster run times. This file should probably be changed only once for every new problem. Any changes to this file require the code to be recompiled from *scratch* (by running `make clean` and then `make` ).
 
 ## Control parameters
 
-The third file is the `input` file that defines the size of the problem, gris, time-stepping, output files. This file is assumed to be modifed often and does not require recompiling. Details in here.
+The third file is the `input` file that defines the size of the problem, grid, time-stepping, output files. This file can be modified as needed and does not require recompiling. Details in here.

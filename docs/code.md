@@ -1,6 +1,6 @@
 # Overview
 
-These pages are intended for users interested in exploring and customizing the numerical solvers and code structures to develop new thermodynamic models or numerical methods. While a deep understanding of the AMReX framework is not strictly required, it is highly recommended to familiarize yourself with how AMReX manages data structures and operations.
+These pages are intended for users interested in exploring and customising the numerical solvers and code structures to develop new thermodynamic models or numerical methods. While a deep understanding of the AMReX framework is not strictly required, it is highly recommended to familiarize yourself with how AMReX manages data structures and operations.
 
 The code makes extensive use of templates, often employing them in unconventional ways. At its core, a basic template is used to define the number of scalar variables to be solved and their respective locations in the storage array. This template specifies numerous indicators for the position of each variable and is encapsulated in the **indicies\_t** structure.
 
@@ -38,7 +38,7 @@ class visc_suth_t {
 
 ## Code Development
 
-Use AmReX methodology
+Use AMReX methodology
 
 To add a new feature, the procedure is:
 

@@ -52,7 +52,7 @@ $$
 \gamma^\ast = \frac{1}{1 + \text{Da}_{sgs}}
 $$
 
-If sub-grid turbulent mixing is fast relative to chemistry, reactions take place in a well-mixed environment. $$\gamma^\ast \rightarrow 1$$ If chemistry is fast, chemical equilibrium is sough   $$\gamma^\ast \rightarrow 0$$. This is similar to the **Eddy Dissipation Concept** (EDC) where turbulence causes reactions to only take place in localized pockets (**fine structure**) and $$\gamma^\ast$$ represents the volume fraction of these pockets
+If sub-grid turbulent mixing is fast relative to chemistry, reactions take place in a well-mixed environment. $$\gamma^\ast \rightarrow 1$$ If chemistry is fast, chemical equilibrium is sough   $$\gamma^\ast \rightarrow 0$$. This is similar to the **Eddy Dissipation Concept** (EDC) where turbulence causes reactions to only take place in localised pockets (**fine structure**) and $$\gamma^\ast$$ represents the volume fraction of these pockets
 
 {% hint style="danger" %}
 To write

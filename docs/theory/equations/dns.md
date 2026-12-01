@@ -49,7 +49,7 @@ $$
 \tau_{ij} = 2 \mu S_{ij} + (\mu_b - \frac{2}{3} \mu)\nabla \cdot \vec{v} \; \delta_{ij}
 $$
 
-where $$\mu$$ and $$\mu_b$$ are the dynamic viscosity (or coefficient of shear viscoisty) and coefficient of bulk viscosity respectively. The **heat flux** follows Fourier's law
+where $$\mu$$ and $$\mu_b$$ are the dynamic viscosity (or coefficient of shear viscosity) and coefficient of bulk viscosity respectively. The **heat flux** follows Fourier's law
 
 $$
 q_j = -\lambda \frac{\partial T }{\partial x_j}

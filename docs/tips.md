@@ -8,7 +8,7 @@ This page provides a few helpful tips for installing auxiliary files and scripts
 
 ## yt
 
-[yt](https://yt-project.org) is an open-source python package for analyzing and visualizing volumetric data. It is highly recommended if Python is used for postprocessing and analysis of simulations data. To install
+[yt](https://yt-project.org) is an open-source Python package for analysing and visualising volumetric data. It is highly recommended if Python is used for postprocessing and analysis of simulation data. To install
 
 ```bash
 $ python -m pip install --user yt
@@ -32,7 +32,7 @@ You will need to do this to install python packages, such as _yt_ and _markdown_
 
 ## Cerisse script
 
-The **cerisse** script can help to clean directories, create backups, create visit files for movies quickly, check basic simulation paramenters. It is useful for day to day running and avoid file creep-up. The script is installed in `bin` and can be used by
+The **cerisse** script can help to clean directories, create backups, create visit files for movies quickly, check basic simulation parameters. It is useful for day to day running and avoid file creep-up. The script is installed in `bin` and can be used by
 
 ```bash
 $ ../bin/cerisse [options]
@@ -49,7 +49,7 @@ Type `cerisse help` or `cerisse` to view available options. The script is often 
 
 ## Documentation Editing
 
-Although the main documentation is onine in Gitbooks, it is possible to generate the documentation by locally typing in the parent directory: `$ mkdocs serve` and the point the browser to [127.0.0.1.8000](http://127.0.0.1:8000) in your browser. The formatting of this documentation may be off (inline equations in particular) and images will not appear.
+Although the main documentation is online in Gitbooks, it is possible to generate the documentation by locally typing in the parent directory: `$ mkdocs serve` and the point the browser to [127.0.0.1.8000](http://127.0.0.1:8000) in your browser. The formatting of this documentation may be off (inline equations in particular) and images will not appear.
 
 You may need to install the `python-markdown-math` extension for rendering equations. For help visit [mkdocs.org](https://www.mkdocs.org). Extensions are listed in the file `mkdocs.yaml`
 

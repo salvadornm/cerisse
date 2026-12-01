@@ -9,7 +9,7 @@ The problems are defined in sub-folders
 
 ### Convective-Vortex
 
-Same configuration a sin ```exm/covo```, located in 
+Same configuration as in ```exm/covo```, located in
 ```exm/numerics/covo```
 
 **Skew-symmetric** 4th order no shock capturing nor damping  N=128 x 128
@@ -46,8 +46,8 @@ dissipation to true `dissipation = true;` in the **prob.h** file)
 
 ### Shu-Osher Problem
 
-Thre probelm correspinbds to as M=3 shock moving into a field with small density disturbance, which can be interpreted as a entropy disturbance.
-The solutyion is compared with a eference solution with a fine mesh.
+The problem corresponds to a Mach 3 shock moving into a field with small density disturbance, which can be interpreted as an entropy disturbance.
+The solution is compared with a reference solution with a fine mesh.
 
 
 Table cost gcc version 11, 1 core, all CFL fix 0.3, times are in secs approximated, all in same CPU
@@ -63,7 +63,7 @@ Table cost gcc version 11, 1 core, all CFL fix 0.3, times are in secs approximat
 ![shunum3](images/num_shu_muscl.png)
 
 **Skew**  solver 4th order  **N=256**, *Cs=0.1* *Cd=0.016*
-The artidcat at x0 is due to the zero-gradient BC  and it dissapears if the
+The artefact at x0 is due to the zero-gradient BC  and it disappears if the
 grid is refined or a fix BC is imposed
 
 ![shunum2](images/num_shu_skew.png)

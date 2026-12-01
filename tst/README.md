@@ -1,5 +1,5 @@
 Here are Tests
 
-Regression test + common test (Sod’s tube, Convective cortex, Shu-Osher…)
+Regression test + common test (Sod’s tube, Convective vortex, Shu-Osher…)
 
 

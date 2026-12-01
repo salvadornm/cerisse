@@ -1,6 +1,6 @@
 # EBM Solver
 
-This page explains how the [EB method](../theory/ibmeb.md) is implemented in Cerisse and how the flux calculation is modified. Overall Ceirsse uses two boolean arrays (build from AMREX) to modify the numerical solvers
+This page explains how the [EB method](../theory/ibmeb.md) is implemented in Cerisse and how the flux calculation is modified. Overall Cerisse uses two boolean arrays (build from AMReX) to modify the numerical solvers
 
 ```cpp
         ebMarkers(i, j, k, 0) = flag_arr(i,j,k).isCovered();  
@@ -11,7 +11,7 @@ The first boolean `ebMarkers(i, j, k, 0)` indicates if the cell is solid or not,
 
 ## Fluxes in EB
 
-This function is called at the end of `compute_rhs` and it computes the fluxes in cells that has an internal solid boundary
+This function is called at the end of `compute_rhs` and it computes the fluxes in cells that have an internal solid boundary
 
 ```cpp
 void inline ebflux(const Geometry& geom, const MFIter& mfi,
@@ -94,7 +94,7 @@ $$
 F_{wall} = F_{wall}^I + \underline{\underline{\tau}} \cdot \vec{n}
 $$
 
-In adiabatic wall, heat fluxes are zero and diffusion fluxes at the wall are 0 and only velocity gradients in the normal direction are retained. The velocity derivatives are estimated using node points and distance to the wall from the centroid.
+At an adiabatic wall, heat fluxes are zero and diffusion fluxes at the wall are 0 and only velocity gradients in the normal direction are retained. The velocity derivatives are estimated using node points and distance to the wall from the centroid.
 
 $$
 \frac{\partial u }{\partial \eta } \approx \frac{u_{ijk}}{d}
@@ -144,7 +144,7 @@ $$
 \frac{\partial T }{\partial \eta } \approx \frac{T_{ijk}- T_{wall}}{d}
 $$
 
-The geometric qauntities are build based on the Figure
+The geometric quantities are build based on the Figure
 
 <figure><img src="../.gitbook/assets/centroid.png" alt=""><figcaption></figcaption></figure>
 

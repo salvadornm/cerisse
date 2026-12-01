@@ -1,5 +1,5 @@
 
-The reactive Sod Shock tube is a variation of the Sod's Tube case but with a
+The reactive Sod shock tube is a variation of the Sod shock tube case with a
  mixture of hydrogen-air  with a 2:1:7 mole ratio (CHECK)
 
 The solution is plotted at t=0.2
@@ -14,7 +14,7 @@ After compiling using `make` to run type
 ```
 $ ./main1d.gnu.ex inputs
 ```
-It should run fast (3-5 secs, depending on machine)
+It should run fast (3–5 seconds, depending on the machine)
 The results can be seen by 
 
 ```

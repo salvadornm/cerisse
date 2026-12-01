@@ -9,7 +9,7 @@ icon: table-cells-large
 There are generally two ways to define boundary conditions in the code:
 
 1. **Through the input**: This involves specifying the boundary conditions for the domain directly in the input file, typically for simpler conditions.
-2. **Through the `prob.h` file**: This allows for more customized or complex boundary conditions.
+2. **Through the `prob.h` file**: This allows for more customised or complex boundary conditions.
 
 Additionally, boundary conditions can be defined for internal geometries using either **immersed boundaries**, **embedded boundaries**, or both.
 
@@ -27,7 +27,7 @@ cns.hi_bc = 2 5 0
 
 #### user-derived boundaries
 
-During run-time, complex boundary conditions can be set-up by defining the `bcnormal` function in `prob.h`
+During run-time, complex boundary conditions can be set up by defining the `bcnormal` function in `prob.h`
 
 ```cpp
 bcnormal(const Real x[AMREX_SPACEDIM], Real dratio, const Real s_int[5],
@@ -43,7 +43,7 @@ This function is called for each face on the boundary. It defines the array `s_e
 
 | Option      | Type         | Dimensions | Description                             |
 | ----------- | ------------ | :--------: | --------------------------------------- |
-| `x`         | Real         |  SPACEDIM  | ghost cell cooordinates                 |
+| `x`         | Real         |  SPACEDIM  | ghost cell coordinates                 |
 | `dratio`    | Real         |      1     | ghost/first internal distance ratio     |
 | `s_int`     | Real         |    NCONS   | flow state inside domain                |
 | `s_ext`     | Real         |    NCONS   | flow state to be filled                 |
@@ -53,7 +53,7 @@ This function is called for each face on the boundary. It defines the array `s_e
 | `geomdata`  | GeometryData |      -     | domain geometry data                    |
 | `prob_parm` | ProbParm     |      -     | problem parameter data                  |
 
-For example, a slip wall in the bottom wall (y-direction) would be defined as
+For example, a slip wall at the bottom wall (y-direction) would be defined as
 
 ```cpp
     if (idir == 1 && sgn == 1) {
@@ -68,13 +68,13 @@ For example, a slip wall in the bottom wall (y-direction) would be defined as
 If the boundary is not defined, the code will use the one specified in the input for that particular face.
 
 {% hint style="warning" %}
-Boundary conditions are specified for the _conserved_ variables so appropiate conversion rules may be required.
+Boundary conditions are specified for the _conserved_ variables so appropriate conversion rules may be required.
 {% endhint %}
 
 ### Quick boundary conditions
 
 Nearly any boundary condition can be expressed by modifying accordingly the **bcnormal** subroutine.\
-There is a set  of pre-implemeneted BC to ease implementation. To access them add the header in prob.h:
+A set of pre-implemented boundary conditions is available. To access them, add the header in prob.h:
 
 ```cpp
 #include <bc_types.h>
@@ -132,7 +132,7 @@ cd lib/
 ./install.sh cgal
 ```
 
-To set-up de IBM, `GNUMakefile`, `input` and `prob` files have to be modified.
+To set up IBM, `GNUMakefile`, `input` and `prob` files have to be modified.
 
 ### GNUMakefile
 
@@ -142,7 +142,7 @@ USE_GPIBM=TRUE
 
 ### input
 
-A STL file name needs to be defined in the input
+An STL file name needs to be defined in the input
 
 ```
 #-------------------------------- IMMERSED BOUNDARY ---------------------------#
@@ -167,7 +167,7 @@ with explanation below. These are optional when using IBM
 
 ### prob.h
 
-A IBM header needs to be included in the file.
+An IBM header needs to be included in the file.
 
 ```cpp
 #include <eib.h>
@@ -191,12 +191,12 @@ struct ibmparm_t {
 };
 ```
 
-where `alpha`  is the interpolation distance factor relative to mesh diagonal,  $$\sqrt{2} h$$ in 2D, see [IBM theory](theory/ibmeb.md#immersed-boundaries) where `iorder_order` is the _interpolation order-1_, in the above example, it would be 2 and.\
-`extrap_order` is the _extrapolation order -1_  (therefore 2 in the example) . All information required for the IBM is stored in the class **ProbIB** in `CNS.h`. See details of implementaion in [IBM implementation](code/ibm.md).
+where `alpha`  is the interpolation distance factor relative to mesh diagonal,  $$\sqrt{2} h$$ in 2D, see [IBM theory](theory/ibmeb.md#immersed-boundaries) where `iorder_order` is the _interpolation order-1_, which is 2 in the example above.\
+`extrap_order` is the _extrapolation order -1_  (therefore 2 in the example) . All information required for the IBM is stored in the class **ProbIB** in `CNS.h`. See details of implementation in [IBM implementation](code/ibm.md).
 
 #### markers
 
-In the _user\_tagging_ function an new marker arrays is passed (`ibfab` below)
+In the _user\_tagging_ function a new marker array is passed (`ibfab` below)
 
 ```cpp
 void user_tagging(int i, int j, int k, int nt, auto& tagfab, const auto &sdatafab,
@@ -204,7 +204,7 @@ void user_tagging(int i, int j, int k, int nt, auto& tagfab, const auto &sdatafa
                   const ProbParm& pparm , int level) {
 ```
 
-The field variable ibfab (is a boolean) has two values `ibfab(i,j,k,0)` is the **SLD** solid cell marker and `ibfab(i,j,k,1)` the **GP** ghost cell marker. Both markers indicated if the `i,j,k` cell in the domain is a solid or a ghosts. Remember that **GP** cells _are_ **SLD** cells. This array can be used to tag cells for refinement that are close to the IBM boundary, for example
+The Boolean field variable ibfab has two markers. `ibfab(i,j,k,0)` is the **SLD** solid cell marker and `ibfab(i,j,k,1)` the **GP** ghost cell marker. Both markers indicate if the `i,j,k` cell in the domain is a solid or a ghosts. Remember that **GP** cells _are_ **SLD** cells. This array can be used to tag cells for refinement that are close to the IBM boundary, for example
 
 ```cpp
     // always refine close to body (at all levels)
@@ -223,7 +223,7 @@ The field variable ibfab (is a boolean) has two values `ibfab(i,j,k,0)` is the *
 
 The Embedded Boundaries (EB) is native for AMReX see [documentation](https://amrex-codes.github.io/amrex/docs_html/EB_Chapter.html) As a quick summary, the underlying mesh is uniform and block-structured, but the boundary of the irregular-shaped computational domain cuts through the mesh (see[ EBM theory](theory/ibmeb.md#embedded-boundaries)).
 
-To set-up de EB, `GNUMakefile`, `input` and `prob` files have to be modified.
+To set up EB, `GNUMakefile`, `input` and `prob` files have to be modified.
 
 ### GNUMakefile
 
@@ -233,9 +233,9 @@ USE_EB=TRUE
 
 ### input
 
-In the `input` file, users should specify the geometry of the embedded boundary with `eb2.geom_type`, then supply the required parameters in the format of `eb2.{geom_param}` (see [input ](bc.md#input-1)for detail). This allows to define completely the geometry.
+In the `input` file, users should specify the geometry of the embedded boundary with `eb2.geom_type`, then supply the required parameters in the format of `eb2.{geom_param}` (see [input ](bc.md#input-1) for details). This allows to define completely the geometry.
 
-<table><thead><tr><th width="209">Options</th><th width="125">Type</th><th>Description</th></tr></thead><tbody><tr><td><strong>eb2.geom_type</strong></td><td>String</td><td>Type of geometry  (see <a href="bc.md#input-1">input </a>for detail)</td></tr><tr><td><strong>eb2.eb_weight</strong></td><td>Real</td><td>Usually 1.0, weight for redistribution</td></tr><tr><td><strong>eb2.redistribution_type</strong></td><td>String</td><td><strong>StateRedist/FluxRedist/NewRedist/NoRedist</strong><br>Type of redistribution used to by-pass teh small cut-cell problem. See <a href="theory/ibmeb.md">theory</a> and <a href="code/ebm.md">implementation</a></td></tr></tbody></table>
+<table><thead><tr><th width="209">Options</th><th width="125">Type</th><th>Description</th></tr></thead><tbody><tr><td><strong>eb2.geom_type</strong></td><td>String</td><td>Type of geometry  (see <a href="bc.md#input-1">input </a>for details)</td></tr><tr><td><strong>eb2.eb_weight</strong></td><td>Real</td><td>Usually 1.0, weight for redistribution</td></tr><tr><td><strong>eb2.redistribution_type</strong></td><td>String</td><td><strong>StateRedist/FluxRedist/NewRedist/NoRedist</strong><br>Type of redistribution used to bypass the small cut-cell problem. See <a href="theory/ibmeb.md">theory</a> and <a href="code/ebm.md">implementation</a></td></tr></tbody></table>
 
 ### prob.h
 

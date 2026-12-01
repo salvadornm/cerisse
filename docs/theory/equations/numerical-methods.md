@@ -24,11 +24,15 @@ U_R       & \text{if } S_R < 0
 \end{cases}
 $$
 
-The corresponding flux $$F_{RP}$$ is just $$F_{RP}=F(U_{RP})$$.
+The outer states use the physical flux $$F(U_K)$$. For an intermediate state on side $$K=L,R$$, the flux follows from the jump condition across the corresponding outer wave:
+
+$$
+F_K^*=F(U_K)+S_K(U_K^*-U_K).
+$$
 
 ### The Average State
 
-Assuming the sonic waves speeds, $$S_L$$ and $$S_R$$ are known, we need $$S_M$$ to estimate the intermediate average states $$U^\ast$$. The normal velocity and the pressure do not change across a contact discontinuity (mechanical equilbrium) and therefore the normal velocity is the contact wave speed
+Assuming the sonic waves speeds, $$S_L$$ and $$S_R$$ are known, we need $$S_M$$ to estimate the intermediate average states $$U^\ast$$. The normal velocity and the pressure do not change across a contact discontinuity (mechanical equilibrium) and therefore the normal velocity is the contact wave speed
 
 $$
 S_M=u_l^{\ast}=u_r^{\ast}=u^{\ast}
@@ -52,7 +56,7 @@ $$
 F_L^\ast - F_L = S_L (U_L^\ast - U_L)
 $$
 
-The density of the inytermediate left state is:
+The density of the intermediate left state is:
 
 $$
 \rho_l^\ast = \rho_l \frac{S_L - q_l}{S_L - S_M }
@@ -114,11 +118,80 @@ $$
 
 ### High order extension
 
-The above scheme is formally first-order, a high order extension can be build by using a Total Variation Diminishing (TVD) reconstruction
+HLLC takes two states at each face and returns one numerical flux. At $$x_{i+1/2}$$, the reconstruction supplies the left state from cell $$i$$ and the right state from cell $$i+1$$. Piecewise-constant (Godunov) reconstruction uses the adjacent cell states directly and gives first-order spatial accuracy. Piecewise-linear reconstruction gives second-order face states in smooth regions. WENO and TENO use wider stencils to improve the face-state approximation.
 
-{% hint style="danger" %}
-Under construction
-{% endhint %}
+For a uniform one-dimensional grid, the convective update is
+
+$$
+\frac{\mathrm{d}U_i}{\mathrm{d}t}
+=-\frac{\widehat F_{i+1/2}-\widehat F_{i-1/2}}{\Delta x},
+\qquad
+\widehat F_{i+1/2}=\mathcal F_{\mathrm{HLLC}}(U_L,U_R).
+$$
+
+The same face flux enters the updates of the two neighbouring cells with opposite signs. This makes the convective update conservative regardless of the variables used for reconstruction.
+
+#### Second-order MUSCL reconstruction
+
+For a scalar reconstruction component $$s_i$$, form $$\Delta_-s_i=s_i-s_{i-1}$$ and $$\Delta_+s_i=s_{i+1}-s_i$$. In `ReconsHLLC.h`, `recon_scheme = 2` selects the piecewise-linear MUSCL reconstruction from `recon.H`. The generalised minmod limiter gives the slope and face values:
+
+$$
+\sigma_i=\operatorname{minmod}\!\left(
+  \theta\,\Delta_-s_i,\,
+  \tfrac12(\Delta_-s_i+\Delta_+s_i),\,
+  \theta\,\Delta_+s_i
+\right),
+\qquad
+s_L=s_i+\tfrac12\sigma_i,\quad
+s_R=s_{i+1}-\tfrac12\sigma_{i+1}.
+$$
+
+Minmod returns the common sign times the smallest magnitude when the arguments have the same sign, and zero otherwise. The parameter $$\theta$$ is `plm_theta`, typically between 1 and 2. At a local extremum the limited slope vanishes, recovering the cell value. The separate `riemann_t` solver in `Riemann.h` uses a fixed $$\theta=2$$ and limits characteristic increments formed from neighbouring primitive-state differences in a basis local to the cell.
+
+#### Higher-order WENO and TENO reconstruction
+
+In `reconshllc_t`, `recon_scheme` selects the reconstruction at compile time. Each choice supplies states to the same HLLC flux calculation.
+
+| `recon_scheme` | Face-state reconstruction | Cells per side |
+| --- | --- | --- |
+| `1` | Piecewise constant | 1 |
+| `2` | MUSCL with a limited linear slope | 3 |
+| `3` | WENO-Z3 | 3 |
+| `4` | WENO-JS5 | 5 |
+| `5` | WENO-Z5 | 5 |
+| `6` | TENO5 | 5 |
+
+For the five-point options, the left state uses cells $$i-2$$ through $$i+2$$ and the right state uses the reflected stencil, cells $$i-1$$ through $$i+3$$. The [WENO and TENO section](numerical-methods.md#weno-and-teno) gives the candidate polynomials, smoothness indicators and nonlinear weights. Use the face-state coefficients for HLLC.
+
+For smooth pointwise data, the direct difference of even exact pointwise face fluxes has a leading $$\Delta x^2 F'''/24$$ error in the pointwise flux derivative on a uniform grid. The alternative finite-difference formulations in [Un (2025) and Qiao (2026)](numerical-methods.md#references) add flux-derivative corrections before differencing. Cerisse uses the HLLC face flux directly. The fifth-order labels describe the nominal face-state reconstruction.
+
+#### Primitive, conservative and characteristic variables
+
+Cerisse advances the conserved state $$U=(\rho,\rho\boldsymbol u,\rho E,\rho Y_k)$$, where $$E$$ is total energy per unit mass and $$Y_k$$ is the mass fraction of species $$k$$. In a direct conservative reconstruction, each component of $$U$$ would be interpolated and the face velocities, pressure and mass fractions would then be recovered using the thermodynamic closure. Primitive reconstruction interpolates density, velocity, pressure and composition directly. These procedures can yield different face states because the conversion between representations and the reconstruction are generally nonlinear.
+
+`ReconsHLLC.h` provides two choices through `recon_char_var`:
+
+* With `false`, the code reconstructs primitive components directly.
+* With `true`, the code forms local characteristic combinations from each stencil cell's primitive state, reconstructs the components and inverts the transformation on each side of the face. The acoustic combinations separate the pressure and normal-velocity contributions. Tangential velocities and species mass fractions are reconstructed directly in both modes.
+
+Let $$u_n$$ denote the face-normal velocity, $$c$$ the sound speed and $$\gamma$$ the value stored in the primitive gamma slot. The characteristic combinations in the code are
+
+$$
+\begin{aligned}
+\texttt{recon\_sys}=0:\quad
+w_0 &= \rho-p/c^2, &
+w_\pm &= \tfrac12(p/c\pm\rho u_n), &
+w_{\mathrm{th}} &= c,\\
+\texttt{recon\_sys}=1:\quad
+w_0 &= \rho(1-1/\gamma), &
+w_\pm &= \tfrac12(p\pm\sqrt{\gamma\rho p}\,u_n), &
+w_{\mathrm{th}} &= \gamma.
+\end{aligned}
+$$
+
+The first form recovers $$p=c(w_++w_-)$$, $$\rho=w_0+p/c^2$$ and $$u_n=(w_+-w_-)/\rho$$. The second recovers $$p=w_++w_-$$, $$\rho=w_0/(1-1/\gamma)$$ and $$u_n=(w_+-w_-)/\sqrt{\gamma\rho p}$$. This cell-local transformation differs from the common face-based Roe projection used for [split-flux reconstruction](numerical-methods.md#choosing-a-reconstruction-in-cerisse). Direct conservative-component reconstruction has no selector in `reconshllc_t`.
+
+In both modes, the code clips negative reconstructed mass fractions and normalises the composition. It falls back to the adjacent cell states if either reconstructed density or pressure fails the positivity test or the velocity check detects a NaN. It then obtains the face energy from the thermodynamic closure and adds the kinetic energy. The HLLC wave-speed estimates use the adjacent cells' sound speeds.
 
 ## Rusanov Scheme
 
@@ -138,7 +211,7 @@ $$
 F_{i+1/2}=  \mathcal{L} \left ( .. F_{i-1}, F_{i}, F_{i+1}, F_{i+2} .. \right) = \sum_{k= -H}^{H} F_{i-k} \alpha_{k+H}
 $$
 
-where H would be the number of cells in the stencil, which woud correspond to the order. For example, for a 4<sup>th</sup> order estimate, _H_ would be 2 and the formulation would be:
+where H would be the number of cells in the stencil, which would correspond to the order. For example, for a 4<sup>th</sup> order estimate, _H_ would be 2 and the formulation would be:
 
 $$
 F_{i+1/2}= \alpha_0 F_{i-1} +  \alpha_1 F_{i}  +  \alpha_2 F_{i+1}  +  \alpha_3 F_{i+2}
@@ -475,7 +548,7 @@ The integration of the FV approach is done in symbolic form. This can be extreme
 
 ## &#x20;Skew-symmetric
 
-Numerical errors associated with discretisation can be categorised into truncation and aliasing errors ([Kravchenko and Moin, 1997](numerical-methods.md#references); [Lilly, 1965](numerical-methods.md#references)). The concept of numerical order alone is insufficient to fully characterize performance. Key properties such as dissipation, dispersion, and conservation are strongly influenced by the discretization scheme used for the convective term. To illustrate this, consider a one-dimensional scalar equation and three possible formulations for the nonlinear, hyperbolic term:
+Numerical errors associated with discretisation can be categorised into truncation and aliasing errors ([Kravchenko and Moin, 1997](numerical-methods.md#references); [Lilly, 1965](numerical-methods.md#references)). The concept of numerical order alone is insufficient to fully characterise performance. Key properties such as dissipation, dispersion, and conservation are strongly influenced by the discretisation scheme used for the convective term. To illustrate this, consider a one-dimensional scalar equation and three possible formulations for the nonlinear, hyperbolic term:
 
 $$
 \frac{\partial U}{\partial t} + \frac{\partial H U}{\partial x} = 0
@@ -493,9 +566,9 @@ $$
 H_{skew} = \frac{1}{2} \left( H_{conv}+ H_{div} \right) = \frac{1}{2} \frac{\partial UV }{\partial x} +\frac{1}{2} \left( U \frac{\partial V }{\partial x} + V \frac{\partial U }{\partial x} \right)
 $$
 
-Although the three forms above are equivalent at the continuous level, their discretizations differ significantly in terms of intrinsic properties and performance.
+Although the three forms above are equivalent at the continuous level, their discretisations differ significantly in terms of intrinsic properties and performance.
 
-The skew-symmetric form, when used with centered schemes, has been demonstrated to conserve quadratic quantities of interest—such as kinetic energy in the incompressible limit . This conservation is attributed to the reduction of aliasing errors. Furthermore, a Fourier analysis of the three forms reveals that the skew-symmetric formulation possesses superior built-in de-aliasing characteristics [(Blaisdell et al. 1996) ](numerical-methods.md#references).
+The skew-symmetric form, when used with centred schemes, has been demonstrated to conserve quadratic quantities of interest—such as kinetic energy in the incompressible limit. This conservation is attributed to the reduction of aliasing errors. Furthermore, a Fourier analysis of the three forms reveals that the skew-symmetric formulation possesses superior built-in de-aliasing characteristics [(Blaisdell et al. 1996) ](numerical-methods.md#references).
 
 The method implemented here is the approach of [Ducros et al. (2000)](numerical-methods.md#references) , which capitalises on the built in de-aliasing property of the skew-symmetric operator of centred schemes, while ensuring local conservation by employing the flux-based formulation:
 
@@ -511,7 +584,7 @@ $$
 F^{adv,skew}_{i+1/2} = \frac{1}{4} \left( U{i} + U_{i+1} \right) \left( V_{i} + V_{i+1} \right)
 $$
 
-&#x20;Despite the built-in de-aliasing properties of skew-schemes,  they remain part of the family of centered schemes. As such, they can still face stability challenges. Additional strategies to mitigate oscillations and  handle shock waves is needed.
+&#x20;Despite the built-in de-aliasing properties of skew-schemes,  they remain part of the family of centred schemes. As such, they can still face stability challenges. Additional strategies to mitigate oscillations and  handle shock waves are needed.
 
 **Artificial dissipation**
 
@@ -591,152 +664,172 @@ $$
 
 ### WENO and TENO
 
-**Weighted Essentially Non-Oscillatory** (WENO) methods, introduced by [Liu et al. (1994),](numerical-methods.md#references) employ a nonlinear adaptive procedure to automatically select the locally smoothest stencil. This approach aims to avoid using stencils that cross discontinuities when interpolating the interface flux. The WENO family encompasses various variations, which can be further classified. Despite these differences, all WENO methods share a common feature: the interface flux is expressed as **a linear combination of fluxes derived from the stencils.**
+Shock-capturing schemes must resolve discontinuities without introducing large spurious oscillations, while retaining small-scale flow features in smooth regions. **Weighted essentially non-oscillatory** (WENO) schemes blend several candidate reconstructions with smoothness-dependent weights. **Targeted essentially non-oscillatory** (TENO) schemes use a cutoff to discard candidates and combine the survivors with their relative linear weights. When all candidates pass the cutoff, TENO recovers the underlying linear reconstruction exactly. See [Liu et al. (1994), Jiang and Shu (1996), and Fu et al. (2017)](numerical-methods.md#references).
+
+Cerisse uses these reconstructions in two convective-flux paths. In `weno_t`, the input to reconstruction is a characteristic component of a split flux. In `reconshllc_t`, the input is a component of the state, and the reconstructed left and right states are passed to HLLC. The two paths use different candidate polynomials and linear weights. [Un (2025) and Qiao (2026)](numerical-methods.md#references) describe the distinction between flux and state reconstruction. [Patel (2022)](numerical-methods.md#references) discusses the stencil-selection and dissipation trade-offs in hypersonic flow.
+
+#### WENO
+
+For a left-biased reconstruction at $$x_{i+1/2}$$ on a uniform grid, define the three candidate stencils by their index offsets from $$i$$. We number them from left to right, the reverse of the corresponding arrays in the fifth-order routines. Reflect the stencils about the face for the right-biased reconstruction.
+
+| Candidate | Cell offsets | Split-flux candidate in `Weno.h` | Face-state candidate in `recon.H` |
+| --- | --- | --- | --- |
+| $$p_0$$ | $$(-2,-1,0)$$ | $$(2s_{i-2}-7s_{i-1}+11s_i)/6$$ | $$(3s_{i-2}-10s_{i-1}+15s_i)/8$$ |
+| $$p_1$$ | $$(-1,0,1)$$ | $$(-s_{i-1}+5s_i+2s_{i+1})/6$$ | $$(-s_{i-1}+6s_i+3s_{i+1})/8$$ |
+| $$p_2$$ | $$(0,1,2)$$ | $$(2s_i+5s_{i+1}-s_{i+2})/6$$ | $$(3s_i+6s_{i+1}-s_{i+2})/8$$ |
+| Linear weights $$(d_0,d_1,d_2)$$ | | $$(1,6,3)/10$$ | $$(1,10,5)/16$$ |
+
+Here $$s_j$$ is the scalar input on cell $$j$$. The split-flux polynomials reconstruct an auxiliary numerical flux for a conservative flux difference. The face-state polynomials interpolate to the face. Both use the Jiang–Shu smoothness indicators:
 
 $$
-F_{i+1/2} = \sum_k w_k F^{(k)}_{i+2}
+\begin{aligned}
+\beta_0 &= \tfrac{13}{12}(s_{i-2}-2s_{i-1}+s_i)^2
+           +\tfrac14(s_{i-2}-4s_{i-1}+3s_i)^2,\\
+\beta_1 &= \tfrac{13}{12}(s_{i-1}-2s_i+s_{i+1})^2
+           +\tfrac14(s_{i-1}-s_{i+1})^2,\\
+\beta_2 &= \tfrac{13}{12}(s_i-2s_{i+1}+s_{i+2})^2
+           +\tfrac14(3s_i-4s_{i+1}+s_{i+2})^2.
+\end{aligned}
 $$
 
-Reconstruction in characteristic variables improves performance, as the post-shock oscillations are reduced. WENO is known to be excessively dissipative in smooth parts of the flow
+The reconstructed value is $$\hat{s}_{i+1/2}=\sum_k\omega_k p_k$$, with $$\omega_k=\alpha_k/\sum_j\alpha_j$$. In WENO-JS5, the unnormalised weight decreases with the candidate's smoothness indicator. WENO-Z5 adds a measure of how the outer indicators differ, $$\tau_Z=|\beta_0-\beta_2|$$:
+
+$$
+\alpha_k^{\mathrm{JS}}=\frac{d_k}{(\beta_k+\varepsilon)^2},
+\qquad
+\alpha_k^{\mathrm{Z}}=d_k\left[1+\left(\frac{\tau_Z}{\beta_k+\varepsilon}\right)^p\right].
+$$
+
+For the unmasked split-flux WENO-Z5 reconstruction, `ReconScheme::WenoZ5` uses $$p=1$$ and $$\varepsilon=10^{-40}$$. The HLLC face-state routines use $$\varepsilon=10^{-6}$$ for WENO-JS5 and $$p=2$$, $$\varepsilon=10^{-20}$$ for WENO-Z5. The latter also has a three-point option, labelled WENO-Z3 in `recon.H`. It uses two candidates, the squared first difference on each pair as its indicator, and the absolute difference of those indicators in the Z weights.
 
 #### TENO
 
-Like WENO, TENO uses multiple **lower-order candidate stencils** to build a **high-order approximation**. But instead of blending them with nonlinear weights, TENO uses a **cutoff function** to **selectively activate only smooth stencils**.
-
-Given a set of candidate stencils, $$k = 0, ... ,r$$ compute the **polynomial reconstruction** on each stencil:\
-$$\hat{F}^{(k)}$$ using third order or similar. For each stencil, compute a **smoothness indicator** $$\beta_k$$​ (same as in WENO-JS):
+The two TENO5 paths use the same candidates and linear weights as their respective WENO-Z5 paths. For an unmasked stencil, both use the following sensor and normalised scores, with $$\varepsilon$$ equal to machine epsilon for the solver's real type:
 
 $$
-\beta_k = \sum_{l=1}^{r} \int_{x_{i-1}}^{x_{i+1}} \Delta x^{2l-1} \left( \frac{d^l}{dx^l} \hat{F}^{(k)}(x) \right)^2 dx
+\tau_T=\left|\,|\beta_0-\beta_2|-
+               \frac{\beta_0+4\beta_1+\beta_2}{6}\right|,
+\qquad
+\xi_k=\frac{\tau_T}{\beta_k+\varepsilon},
+\qquad
+\gamma_k=(1+\xi_k)^6,
+\qquad
+\chi_k=\frac{\gamma_k}{\sum_j\gamma_j}.
 $$
 
-In practice, the indicators are precomputed using finite difference formulas. For example:
+A candidate with $$\chi_k<C_T$$ receives zero weight. The remaining candidates retain their relative linear weights:
 
 $$
-\beta_k = \sum_{m=1}^2 c_m \left( \Delta^m \hat{F}^{(k)} \right)^2
-$$
-
-These expressions are designed to measure the oscillation or variation of $$\hat{F}^{(k)}(x)$$, and are minimized when the function is smooth over stencil $$k$$.
-
-TENO introduces a **normalized sensor** $$\tau$$ (like in WENO-Z):
-
-$$
-\tau = | \beta_0 - \beta_r |
-$$
-
-Then define the exponential cutoff function for each stencil:
-
-$$
-\chi_k = \exp\left( - \frac{ \left( {\beta_k}/{\tau + \varepsilon} \right)^q }{\lambda} \right)
-$$
-
-**Turn off** stencils with large smoothness indicators (discontinuities), and use **optimal linear weights** to combine the rest:
-
-$$
-\gamma_k =
-\begin{cases}
-d_k, & \text{if } \chi_k > \delta \\
-0,   & \text{otherwise}
+\delta_k=\begin{cases}
+0,& \chi_k<C_T,\\
+1,& \chi_k\ge C_T,
 \end{cases}
+\qquad
+\omega_k=\frac{d_k\delta_k}{\sum_j d_j\delta_j}.
 $$
 
-Normalise the weights
+The split-flux implementation `ReconScheme::Teno5` uses a fixed $$C_T=10^{-4}$$. For HLLC, a positive `teno_cutoff` is used directly. A non-positive value enables the adaptive rule in `recon.H`, evaluated separately for each side and reconstructed component:
 
 $$
-\omega_k = \frac{\gamma_k}{\sum_j \gamma_j}
+\theta=\frac{1}{1+0.1\max_k\xi_k},
+\qquad
+C_T=10^{-\left(4+\lfloor6\theta\rfloor\right)}.
 $$
 
-And finally use the same functional form as WENO
+A larger cutoff rejects more candidates for the same scores. A fixed cutoff must leave at least one candidate active, since the current routine divides by the sum of the retained weights. A value no greater than $$1/3$$ ensures that at least one of the three candidates passes when all three scores are finite. The same guarantee applies to the adaptive cutoff.
 
-$$
-F_{i+1/2} = \sum_k w_k F^{(k)}_{i+2}
-$$
+#### Choosing a reconstruction in Cerisse
 
-{% hint style="danger" %}
-Under construction
-{% endhint %}
+* **Characteristic split-flux reconstruction.** Select `weno_t<ReconScheme::WenoZ5, ProbClosures>` or `weno_t<ReconScheme::Teno5, ProbClosures>` in `prob.h`. The solver uses local Lax–Friedrichs splitting with the maximum characteristic speed $$a$$ over the face stencil. The stored quantities are $$G^\pm=(U\pm F/a)/2$$. It projects them using a common Roe-averaged basis, reconstructs the two branches with opposite upwind biases, transforms them back, and forms $$\widehat{F}=a(\widehat{G}^+-\widehat{G}^-)$$. In immersed- or embedded-boundary builds, the fifth-order routines also mask candidates using the available stencil near the solid. This geometric mask applies independently of the TENO smoothness cutoff.
+* **HLLC face-state reconstruction.** Select `reconshllc_t<param_t, ProbClosures>` and set `param_t::recon_scheme` to `3` (WENO-Z3), `4` (WENO-JS5), `5` (WENO-Z5) or `6` (TENO5). The [HLLC extension](numerical-methods.md#high-order-extension) describes primitive and characteristic reconstruction and the fallback to adjacent cell states. Use `teno_cutoff` to select the TENO5 cutoff behaviour described above.
+
+The fifth-order labels refer to the smooth-region reconstruction. The order of the full spatial discretisation also depends on how the numerical flux is formed and differenced. The current implementation uses the HLLC face flux directly. The alternative finite-difference formulations in Un (2025) and Qiao (2026) include an additional flux-derivative correction.
 
 ### KEEP
 
-The central KEEP (_non-dissipative and physically-consistent kinetic energy and entropy preserving_) schemes for compressible flows ([Kuya and Kawai 2020](numerical-methods.md#references)) are based on splitting the energy equation.
+**Kinetic energy and entropy preserving** (KEEP) schemes use central, conservative fluxes for smooth compressible flow. Their design follows the exchanges between kinetic and internal energy in the Euler equations. [Kuya, Totani and Kawai (2018)](numerical-methods.md#references) introduced the second-order Cartesian scheme. [Kuya and Kawai (2020, 2021)](numerical-methods.md#references) extended the approach to non-conforming Cartesian block boundaries and to high-order discretisations on Cartesian and curvilinear grids. The formulation below is the uniform Cartesian case.
+
+#### Kinetic energy, internal energy and entropy
+
+Write $$k=\boldsymbol u\cdot\boldsymbol u/2$$ for specific kinetic energy, $$e$$ for specific internal energy and $$E=e+k$$ for specific total energy. Multiplying the momentum equation by $$u_i$$ and subtracting $$k$$ times the mass equation gives the kinetic-energy balance. Subtracting that balance from the total-energy equation gives the internal-energy balance:
 
 $$
-\frac{\partial E_t }{\partial t} + \frac{\partial (\rho e + \rho k + p) u_j}{\partial x_j} = 0
+\begin{aligned}
+\partial_t(\rho k)+\partial_j(\rho u_j k)+u_j\partial_j p &=0,\\
+\partial_t(\rho e)+\partial_j(\rho u_j e)+p\partial_j u_j &=0.
+\end{aligned}
 $$
 
-where $$E_t = \rho e + \rho k$$ is the toral energy (internal plus kinetic energy). In the inviscid limit, from the momentum equation is possible to derive the kinetic energy equation
+The repeated spatial index $$j$$ is summed. The total-energy flux is $$(\rho E+p)u_j$$ because $$\partial_j(pu_j)=u_j\partial_j p+p\partial_j u_j$$. In a periodic domain, the kinetic-energy balance therefore gives $$\mathrm d\int\rho k\,\mathrm dV/\mathrm dt=\int p\,\partial_j u_j\,\mathrm dV$$. Pressure dilatation transfers energy between the kinetic and internal parts. In the inviscid, divergence-free limit the transfer vanishes, and total kinetic energy is preserved.
 
-$$
-\frac{\partial \rho k }{\partial t} + \frac{\partial \rho u_j k }{\partial x_j} + u \frac{\partial p }{\partial x_j} = 0
-$$
-
-which implies
-
-$$
-\frac{\partial \rho e }{\partial t} + \frac{\partial \rho u_j e }{\partial x_j} + p \frac{\partial u_j }{\partial x_j} = 0
-$$
-
-using the fundamental equation of thermodynamics in differential form
-
-$$
-d e = T d s - \frac{p}{\rho^2} d \rho
-$$
-
-it can be shown (see original paper) that if mass is conserved and internal energy follows the above expression, then entropy is conserved
-
-$$
-\frac{\partial \rho s }{\partial t} + \frac{\partial \rho u_j s }{\partial x_j} = 0
-$$
-
-{% hint style="danger" %}
-Under construction
-{% endhint %}
-
-The KEEP scheme still need a shock capturing term.
+For a simple compressible fluid of fixed composition, Gibbs' relation is $$T\,\mathrm ds=\mathrm de-p\,\mathrm d\rho/\rho^2$$. Along a smooth inviscid trajectory, continuity gives $$D\rho/Dt=-\rho\,\partial_j u_j$$ and the internal-energy equation gives $$\rho De/Dt=-p\,\partial_j u_j$$. Substitution gives $$Ds/Dt=0$$, or $$\partial_t(\rho s)+\partial_j(\rho u_j s)=0$$. KEEP advances mass, momentum and total energy and builds compatible discrete kinetic- and internal-energy balances from their fluxes.
 
 #### Split terms
 
-Given a function $$f = a b$$, there are two forms to split the derivate
-
-Divergence form of the derivative
+A finite-difference operator $$D$$ generally lacks the continuous product rule. Applying $$D$$ to a product and applying it to each factor can therefore give different results. A split form combines analytically equivalent derivative expressions to control these discrete product errors. For example, the quadratic split of $$ab$$ is
 
 $$
-\frac{\partial f}{\partial x} = \frac{\partial a b}{\partial x}
+\frac12\big[D(ab)+a\,Db+b\,Da\big].
 $$
 
-Quadratic split
+For a three-factor convective flux $$abc$$, the cubic split gives equal weight to $$D(abc)$$, the three terms of the form $$aD(bc)$$ and the three of the form $$abDc$$, with an overall factor of $$1/4$$. On a centred stencil, these splits can be written as differences of symmetric two-point fluxes. The quadratic split gives $$\bar a\bar b$$ and the cubic split gives $$\bar a\bar b\bar c$$, where $$\bar a=(a_L+a_R)/2$$.
+
+#### Second-order KEEP flux
+
+For two adjacent states $$L,R$$ and a Cartesian face with unit normal $$\boldsymbol n$$, write $$u_n=\boldsymbol u\cdot\boldsymbol n$$. The mass, momentum and total-energy fluxes in the original Cartesian formulation are
 
 $$
-\frac{\partial f}{\partial x} =\
-\frac{1}{2}\left( a \frac{\partial b }{\partial x} + b \frac{\partial a }{\partial x} + \frac{\partial a b}{\partial x} \right)
+\begin{aligned}
+M &= \bar\rho\,\bar u_n,\\
+\widehat{\boldsymbol F}_{\rho\boldsymbol u}
+  &= M\bar{\boldsymbol u}+\bar p\,\boldsymbol n,\\
+\widehat F_{\rho E}
+  &= \underbrace{M\,\frac{\boldsymbol u_L\cdot\boldsymbol u_R}{2}}_{\text{kinetic energy}}
+   + \underbrace{M\bar e}_{\text{internal energy}}
+   + \underbrace{\frac{p_L u_{n,R}+p_R u_{n,L}}{2}}_{\text{pressure transport}}.
+\end{aligned}
 $$
 
-These formulations are analytically equivalent. With a function $$f = a b c$$, there are three forms to split the derivative
-
-Divergence form
+The momentum flux uses the same mass flux $$M$$ as continuity. To see the consequence, define $$[a]=a_R-a_L$$. The discrete jump identity $$[k]=\bar{\boldsymbol u}\cdot[\boldsymbol u]$$ gives
 
 $$
-\frac{\partial f}{\partial x} = \frac{\partial a b c}{\partial x}
+[\boldsymbol u]\cdot(M\bar{\boldsymbol u})-[k]M=0.
 $$
 
-The quadratic form
+Thus mass and momentum advection introduce no net kinetic-energy production when summed over internal faces. Locally, contracting the momentum and mass updates with the cell velocity and $$-k$$ gives a kinetic-energy flux $$M\,\boldsymbol u_L\cdot\boldsymbol u_R/2$$. KEEP uses this same flux in the total-energy equation, so it cancels when forming the internal-energy balance.
+
+The pressure term in the energy flux uses cross-products. In one dimension its face difference is exactly $$u_i(Dp)_i+p_i(Du)_i$$ for the centred derivative $$D$$. Subtracting the kinetic-energy pressure work $$u_i(Dp)_i$$ leaves the internal-energy pressure dilatation $$p_i(Du)_i$$. Together, these identities retain the pressure exchange and improve entropy behaviour. The original arithmetic-average KEEP scheme still has a discrete entropy residual because the nonlinear thermodynamic chain rule is only approximated. [Tamaki, Kuya and Kawai (2022)](numerical-methods.md#references) analyse that residual and derive formulations that improve entropy conservation.
+
+#### Higher-order Cartesian fluxes
+
+The higher-order construction in [Kuya and Kawai (2021), §3](numerical-methods.md#references) reuses the same symmetric two-point flux $$\mathcal F(U_L,U_R)$$. For spatial order $$2r$$, the flux at $$i+1/2$$ combines pairs of points that straddle the face, grouped by their separation $$\ell$$:
 
 $$
-\frac{\partial f}{\partial x} =\
-\frac{1}{2}\left( a \frac{\partial b c}{\partial x} + b c \frac{\partial a }{\partial x} + \frac{\partial abc }{\partial x} \right)
+\widehat F_{i+1/2}
+=\sum_{\ell=1}^{r} b_\ell
+  \sum_{m=0}^{\ell-1}
+  \mathcal F\big(U_{i+1+m-\ell},U_{i+1+m}\big).
 $$
 
-The cubic form
+Taking the difference of adjacent face fluxes cancels the shared pairs and gives the equivalent centred flux difference $$\sum_{\ell=1}^r b_\ell[\mathcal F(U_i,U_{i+\ell})-\mathcal F(U_{i-\ell},U_i)]/\Delta x$$. The coefficients $$b_\ell$$ are twice the positive-offset coefficients of the corresponding centred first derivative:
 
-$$
-\frac{\partial f}{\partial x} =\
-\frac{1}{4}\left( a \frac{\partial b c}{\partial x} + b \frac{\partial a c }{\partial x} + c \frac{\partial a b}{\partial x} + a b \frac{\partial c }{\partial x} + a c \frac{\partial b }{\partial x} + b c \frac{\partial a }{\partial x} +\
-\frac{\partial abc }{\partial x} \right)
-$$
+| Spatial order | $$b_1$$ | $$b_2$$ | $$b_3$$ |
+| --- | --- | --- | --- |
+| 2 | $$1$$ | | |
+| 4 | $$4/3$$ | $$-1/6$$ | |
+| 6 | $$3/2$$ | $$-3/10$$ | $$1/30$$ |
+
+The symmetry and common coefficients carry the two-point kinetic-energy and pressure identities over to the uniform-grid spatial operator. These are semi-discrete properties. Time integration, physical boundary fluxes and coupling across refinement interfaces also affect the balances in a full simulation. The non-conforming-grid extension in Kuya and Kawai (2020) uses dedicated interface treatment.
+
+#### KEEP in Cerisse
+
+The Cartesian kernels in `CentralKEEP.h` and `Keep.h` use the mass, kinetic-energy and pressure fluxes above. The class `keep_t` supports second-, fourth- and sixth-order stencils and uses the thermodynamic closure for internal energy. The multispecies form transports each species with $$M\bar Y_k$$, so the species fluxes sum to $$M$$ when the mass fractions sum to unity. This arithmetic species average does not provide a general entropy-conservative flux for mixtures.
+
+The central KEEP flux is designed for smooth flow. Across shocks, the physical entropy increase must be represented by the discretisation. `keep_t` can add [JST-style dissipation](numerical-methods.md#skew-symmetric) for shock capturing. With dissipation enabled, the non-dissipative kinetic-energy and entropy properties of the central operator no longer apply to the combined flux.
 
 ## Time Marching
 
-### Expict Runge-Kutta RK2
+### Explict Runge-Kutta RK2
 
 A _Runge-Kutta_ 2-stage, 2nd-order method is a time integration scheme that uses two evaluations (stages) of the right-hand side function (RHS) per timestep and achieves second-order accuracy in time.
 
@@ -750,9 +843,9 @@ $$
 
 ### Strong Stability Preserving Runge-Kutta
 
-The _Strong Stability Preserving Runge-Kutta_ with n-stage and m-order, **SSPRK(n,m)**, scheme is a time integration method designed to preserve the strong stability properties (e.g., total variation diminishing, monotonicity) of certain spatial discretizations when applied to hyperbolic PDEs
+The _Strong Stability Preserving Runge-Kutta_ with n-stage and m-order, **SSPRK(n,m)**, scheme is a time integration method designed to preserve the strong stability properties (e.g., total variation diminishing, monotonicity) of certain spatial discretisations when applied to hyperbolic PDEs
 
-Some spatial discretizations (like TVD schemes) are non-oscillatory and stable under forward Euler time stepping with a small enough timestep. SSP Runge-Kutta schemes extend this stability to higher-order time integrators by writing the method as a convex combination of forward Euler steps.
+Some spatial discretisations (like TVD schemes) are non-oscillatory and stable under forward Euler time stepping with a small enough timestep. SSP Runge-Kutta schemes extend this stability to higher-order time integrators by writing the method as a convex combination of forward Euler steps.
 
 $$
 \begin{aligned}
@@ -885,3 +978,17 @@ These time derivatives are finally converted into the corresponding conservative
 \[15]  Batten, P,  Clarke, N, Lambert, C and Causon D M (1997) On the Choice of Wavespeeds for the HLLC Riemann Solver.  [_SIAM Journal on Scientific Computing 1997 18:6, 1553-1570_](https://doi.org/10.1137/S1064827593260140)
 
 \[16]  Poinsot, T.J. and Lele, S.K. (1992) Boundary Conditions for Direct Simulations of Compressible Viscous Flows. [_Journal of Computational Physics, 101, 104-129_](https://www.sciencedirect.com/science/article/pii/0021999192900462)<br>
+
+\[17] Jiang, G.-S. and Shu, C.-W. (1996). Efficient implementation of weighted ENO schemes. [Journal of Computational Physics, 126(1):202–228](https://doi.org/10.1006/jcph.1996.0130)
+
+\[18] Un, T.-H. (2025). *Joint-Velocity-Scalar Probability Density Function Method for Modelling High-Speed Turbulent Combustion*. PhD thesis, Imperial College London, §2.3.1.
+
+\[19] Qiao, J. (2026). *Numerical Analysis of Supersonic Retropropulsion: Aerodynamics Characteristics, Scaling, and Flow Dynamics*. PhD thesis, Imperial College London, §§2.3.2 and 2.3.4.
+
+\[20] Patel, M. (2022). *Hypersonic Flows Around Complex Geometries with Adaptive Mesh Refinement and Immersed Boundary Method*. PhD thesis, Imperial College London, §2.2.
+
+\[21] Kuya, Y., Totani, K. and Kawai, S. (2018). Kinetic energy and entropy preserving schemes for compressible flows by split convective forms. [Journal of Computational Physics, 375:823–853](https://doi.org/10.1016/j.jcp.2018.08.058)
+
+\[22] Kuya, Y. and Kawai, S. (2021). High-order accurate kinetic-energy and entropy preserving (KEEP) schemes on curvilinear grids. [Journal of Computational Physics, 442:110482](https://doi.org/10.1016/j.jcp.2021.110482)
+
+\[23] Tamaki, Y., Kuya, Y. and Kawai, S. (2022). Comprehensive analysis of entropy conservation property of non-dissipative schemes for compressible flows: KEEP scheme redefined. [Journal of Computational Physics, 468:111494](https://doi.org/10.1016/j.jcp.2022.111494)

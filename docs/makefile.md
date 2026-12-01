@@ -11,7 +11,7 @@ This file sets general options, it is usually modified once and that are require
 
 ## AMRex/Cerisse options
 
-These lines are essential for configuring AMReX and setting the simulation dimensions, which is important for optimizing space and enabling efficient 1D or 2D simulations. They also specify the compiler, precision, and the use of parallelization frameworks like MPI, OpenMP, and GPU acceleration with CUDA. Enabling debugging will compile with additional checks (significantly slowing down execution), while profiling options provide a summary of exclusive and inclusive function times, as well as the minimum and maximum time spent in each routine across processes. For more infromation, see [AMReX Profiling](https://amrex-codes.github.io/amrex/docs_html/AMReX_Profiling_Tools.html)
+These lines are essential for configuring AMReX and setting the simulation dimensions, which is important for optimising space and enabling efficient 1D or 2D simulations. They also specify the compiler, precision, and the use of parallelisation frameworks like MPI, OpenMP, and GPU acceleration with CUDA. Enabling debugging will compile with additional checks (significantly slowing down execution), while profiling options provide a summary of exclusive and inclusive function times, as well as the minimum and maximum time spent in each routine across processes. For more information, see [AMReX Profiling](https://amrex-codes.github.io/amrex/docs_html/AMReX_Profiling_Tools.html)
 
 ```makefile
 # AMReX
@@ -59,7 +59,7 @@ TRANSPORT_MODEL := SIMPLE
 CHEMISTRY_MODEL := BurkeDryer
 ```
 
-There are plenty (around 30) of chemical mechanims stored in `./lib/PelePhysics/Support/Mechanism/Models` and more can be converted from [Cantera](https://cantera.org) format.
+There are plenty (around 30) of chemical mechanisms stored in `./lib/PelePhysics/Support/Mechanism/Models` and more can be converted from [Cantera](https://cantera.org) format.
 
 ## Paths and global files
 
@@ -98,10 +98,10 @@ which limits the minimum temperature in the system to 10 K (this number can be c
 ENSURE_MASSFRACSUM = TRUE
 ```
 
-Which ensures that the sum of mass fractions defined is equal to 1. Only matrers when using  multi-species chemistry. It will set the compiler flag `-DENSURE_MASSFRACSUM_ONE=1`
+Which ensures that the sum of mass fractions defined is equal to 1. Only matters when using  multi-species chemistry. It will set the compiler flag `-DENSURE_MASSFRACSUM_ONE=1`
 
 {% hint style="warning" %}
-Creating new flags is simple, although is generally **not** recomended as they need to be hard-coded.
+Creating new flags is simple, although is generally **not** recommended as they need to be hard-coded.
 {% endhint %}
 
 {% hint style="danger" %}

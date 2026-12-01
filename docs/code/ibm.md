@@ -18,7 +18,7 @@ The first boolean `ibMarkers(i, j, k, 0)` indicates if the cell is solid or not,
 ### User-specific boundaries
 
 Is possible to create a fully specific wall bc in IBM using templates in `prob.h`\
-Following the exampe of manual sources or user-specifc EB boundaries
+Following the example of manual sources or user-specifc EB boundaries
 
 1. Declare a new class : For example `ibm_user_t`
 

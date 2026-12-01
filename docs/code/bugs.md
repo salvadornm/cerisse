@@ -86,7 +86,7 @@ Grid point on IB surface
 ```
 
 **Cause:**\
-A grid point lies exactly on the immersed boundary (IB) surface, which is ambigous.
+A grid point lies exactly on the immersed boundary (IB) surface, which is ambiguous.
 
 **Fix:**
 

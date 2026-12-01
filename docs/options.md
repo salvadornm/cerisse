@@ -5,7 +5,7 @@ icon: list-radio
 # Options
 
 This page explains the arguments of each class that can be defined in `prob.h`.\
-Most of these options are passed as an argument in set-up through a light structure. All arguments are defined as `constexpr` so they are known and evaluated at compile time. This helps optimize the code (at compile time expense).\
+Most of these options are passed as an argument in set-up through a light structure. All arguments are defined as `constexpr` so they are known and evaluated at compile time. This helps optimise the code (at compile time expense).\
 A quick tip on checking the available options is to look in **defaultparm\_t** in `NumParam.h`\
 where all options are defined to avoid  name conflicts.
 
@@ -65,7 +65,7 @@ struct LESparm_t {
 | `Pr_o_Prsgs`  | `Real` | `0.8`   | Ratio of molecular Prandtl number (Pr) to subgrid-scale Prandtl number (Pr<sub>sgs</sub>). |
 | `Scsgs`       | `Real` | `0.7`   | Subgrid-scale Schmidt number (Sc<sub>sgs</sub>).                                           |
 | `Cs`          | `Real` | `0.18`  | Smagorinsky constant; used in sgs models.                                                  |
-| `CI`          | `Real` | `0.08`  | Yoshizawa constant; associated with isotropic sgs contibution.                             |
+| `CI`          | `Real` | `0.08`  | Yoshizawa constant; associated with isotropic sgs contribution.                             |
 | `fixDelta`    | `bool` | `false` | Flag to indicate whether the filter width is fixed.                                        |
 | `Delta`       | `Real` | `0.02`  | Filter width (only used if `fixDelta` is true)                                             |
 
@@ -77,10 +77,10 @@ The `TFM_t` class reads its parameters from the `atf` namespace in the input fil
 | ----------------------------- | ----------: | ------------------------------------------------------------------------------- |
 | `atf.thickening_factor`       |       `1.0` | Maximum artificial thickening factor, `F0`. A value of `1` disables thickening. |
 | `atf.laminar_flame_speed`     |       `2.0` | Laminar flame speed, `SL0`, used by the wrinkling model.                        |
-| `atf.laminar_flame_thickness` |    `1.0e-4` | Laminar flame thickness, `deltaL0`, used to normalize the filter width.         |
+| `atf.laminar_flame_thickness` |    `1.0e-4` | Laminar flame thickness, `deltaL0`, used to normalise the filter width.         |
 | `atf.Ret`                     |        `10` | Turbulent Reynolds number used in the wrinkling-efficiency model.               |
-| `atf.Cburn`                   |    `2200.0` | Burned-state value used to normalize the flame sensor.                          |
-| `atf.Cunburn`                 |     `298.0` | Unburned-state value used to normalize the flame sensor.                        |
+| `atf.Cburn`                   |    `2200.0` | Burned-state value used to normalise the flame sensor.                          |
+| `atf.Cunburn`                 |     `298.0` | Unburned-state value used to normalise the flame sensor.                        |
 | `atf.Cindex`                  | `idx_t::QT` | Primitive-variable index used by the flame sensor, defaulting to temperature.   |
 
 Example input:

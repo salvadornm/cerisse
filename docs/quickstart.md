@@ -57,18 +57,18 @@ gh repo clone salvadornm/cerisse
 
 1. **C++ compiler.** A compiler with C++20 standard is required. Examples include **gcc version 10** and above  and **Clang  version  10** and above (both compilers may need `-std=c++20` flag)
 2. **GNU Makefile.** It will usually be installed by default in most systems (MacOS/Linux)
-3. **MPI libraries.** (optional) required for parallel simulations. Similarly CUDA/OpenMPI may be required for more advanced parallelization strategies.
+3. **MPI libraries.** (optional) required for parallel simulations. Similarly CUDA/OpenMPI may be required for more advanced parallelisation strategies.
 4. **CMake** (optional) required for some installation options, mostly related to GPU and chemistry. Easy to install, version required **>3.2**
-5. **AMReX** AMR libraries [AMREX](https://amrex-codes.github.io/amrex/) This is the AMR library that controls grid generation/IO/parallelization. Required for the code, see [Installation AMREX and PelePhysics](quickstart.md#installation-amrex-and-pelephysics)
-6. **PelePhysics** (optional)  Is a repository of physics databases [PelePhysics](https://github.com/AMReX-Combustion/PelePhysics) It is required for complex chemistry and transport properties. Including stiff chemicial systems integration. It also has, spray , soot and radiation modules as well as many support utilities for the Pele suite of codes that can also be used in Cerisse. To install see [Installation AMREX and PelePhysics](quickstart.md#installation-amrex-and-pelephysics) If the chemistry solvers are used, the **SUNDIALS** library will need to be installed as well [Installation SUNDIALS](quickstart.md#installation-sundials)
+5. **AMReX** AMR libraries [AMReX](https://amrex-codes.github.io/amrex/) This is the AMR library that controls grid generation, I/O and parallelisation. Required for the code, see [Installation AMReX and PelePhysics](quickstart.md#installation-amrex-and-pelephysics)
+6. **PelePhysics** (optional)  Is a repository of physics databases [PelePhysics](https://github.com/AMReX-Combustion/PelePhysics) It is required for complex chemistry and transport properties. Including stiff chemical systems integration. It also has, spray , soot and radiation modules as well as many support utilities for the Pele suite of codes that can also be used in Cerisse. To install see [Installation AMReX and PelePhysics](quickstart.md#installation-amrex-and-pelephysics) If the chemistry solvers are used, the **SUNDIALS** library will need to be installed as well [Installation SUNDIALS](quickstart.md#installation-sundials)
 7. **CGAL** (optional) This is the Computational Geometry Algorithms Library [CGAL](https://www.cgal.org), required to do the needed geometric computation in the case of [immersed boundaries](theory/ibmeb.md#immersed-boundaries). To install see [Installation CGAL](quickstart.md#installation-cgal)
-8. **Visualization** Cerisse/AMREx/PeleC format is supported by [VisIt](https://visit-dav.github.io/visit-website/), [ParaView](https://www.paraview.org), [yt](https://yt-project.org) (allows Python) and check for more options [AMReX Visualization](https://amrex-codes.github.io/amrex/docs_html/Visualization.html)
+8. **Visualisation** Cerisse/AMReX/PeleC format is supported by [VisIt](https://visit-dav.github.io/visit-website/), [ParaView](https://www.paraview.org), [yt](https://yt-project.org) (supports Python). For more options, see [AMReX Visualization](https://amrex-codes.github.io/amrex/docs_html/Visualization.html)
 
 {% hint style="success" %}
 There is a bash script in `bin/checkreq.sh` that will check if basic requirements are met on your local machine.
 {% endhint %}
 
-#### Installation AMREX and PelePhysics
+#### Installation AMReX and PelePhysics
 
 To install the required  packages, **AMReX** and **PelePhysics** (for chemical reactions)
 
@@ -179,10 +179,10 @@ $ make
 ```
 
 {% hint style="info" %}
-Utilize `$make -j4` if feasible, as it will expedite the compilation process. This step may be time-consuming, especially during the initial execution, depending on your system and configuration options. However, in most cases, this step needs to be done only once .
+Use `$make -j4` if feasible, as it will expedite the compilation process. This step may be time-consuming, especially during the initial execution, depending on your system and configuration options. However, in most cases, this step needs to be done only once.
 {% endhint %}
 
-After compilation, the code will create a temporary folder `tmp_build_dir` and, if succesful, an executable named `main1d.gnu.MPI.ex` The executable name will change depending on the compiler, parallelization and dimension of the problem.
+After compilation, the code will create a temporary folder `tmp_build_dir` and, if successful, an executable named `main1d.gnu.MPI.ex`. The executable name will change depending on the compiler, parallelisation and dimension of the problem.
 
 #### 3) Run
 
@@ -234,7 +234,7 @@ plt00000	plt00100	plt00200
 
 Where the directories `plt*` store the data files, every 100 steps, including the initial step.
 
-#### 4) Visualize the Results
+#### 4) Visualise the Results
 
 The results can be seen by the python script
 

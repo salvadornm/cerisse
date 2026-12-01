@@ -154,7 +154,7 @@ $$
 The expressions can be obtained with `python generate_force.py`, which computes the\
 analytic derivatives using [sympy](https://www.sympy.org/en/index.html) for symbolic mathematics.
 
-The numerical solution is compared after a single time step using a small CFL number of 0.01 to minimize temporal errors. Since the exact solution is time-independent, any observed error arises solely from the spatial discretization.
+The numerical solution is compared after a single time step using a small CFL number of 0.01 to minimise temporal errors. Since the exact solution is time-independent, any observed error arises solely from the spatial discretisation.
 
 The  L2  error in the density field is used to assess the accuracy of each scheme. A local script, `checkorder.sh`, is provided to automate the generation of solution directories and convergence plots. It runs simulations on meshes with 16, 32, 64, and 128 grid points.
 

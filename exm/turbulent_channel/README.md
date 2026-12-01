@@ -1,11 +1,11 @@
 
-This is test is a turbulent channel flow.
+This test simulates turbulent channel flow.
 
 
 
 Tested       |          grid | comment
 :----------- |:-------------:| -----------:
-gcc 14.2     | **384x64x128**    | (1 levels)        | 
+gcc 14.2     | **384x64x128**    | (1 level)        |
 
 
 h=6.845 mm

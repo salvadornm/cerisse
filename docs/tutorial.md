@@ -4,10 +4,10 @@ icon: person-carry-box
 
 # Tutorial
 
-This page will explain the set-up, run and visualization of a typical case. For a quick overview of running the code, see [Quickrun](quickstart.md). At a glance, domain dimension and control parameters are handled in the file `inputs` (or similar name) while the problem description is in  `prob.h`
+This page will explain the set-up, run and visualisation of a typical case. For a quick overview of running the code, see [Quickrun](quickstart.md). At a glance, domain dimension and control parameters are handled in the file `inputs` (or similar name) while the problem description is in  `prob.h`
 
 {% hint style="warning" %}
-It is recommended to cp the tutorial into a `wrk` or `exm/tmp` directory. Is not neccesary, but if the code is cloned, changes in the  files will register as to commit. The previous directories will always be ignored by **git**.
+It is recommended to cp the tutorial into a `wrk` or `exm/tmp` directory. Is not necessary, but if the code is cloned, changes in the  files will register as to commit. The previous directories will always be ignored by **git**.
 {% endhint %}
 
 
@@ -141,7 +141,7 @@ user_tagging(int i, int j, int k, int nt_level, auto &tagfab,
              const ProbParm &prob_parm, int level) {
 ```
 
-The actual tagging is produced in the follwoing lines, where the array `tagfab(i,j,k)` is set to true or false based on the value of density.
+The actual tagging is produced in the following lines, where the array `tagfab(i,j,k)` is set to true or false based on the value of density.
 
 ```cpp
   Real rhot = sdatafab(i,j,k,ProbClosures::URHO);
@@ -229,7 +229,7 @@ plt01100	plt02400	plt03700	plt05000	plt06300
 plt01200	plt02500	plt03800	plt05100	plt06390
 ```
 
-In the following sectionsm we will show how to visualize the results using Python, Visit and Paraview.
+In the following sections we will show how to visualise the results using Python, VisIt and ParaView.
 
 ### Python
 
@@ -239,7 +239,7 @@ The following assumes that `yt` is installed. See the [Tips](tips.md) section fo
 $ python plot.py
 ```
 
-The last density snaphot at _t=2_ will be saved into a png file, which looks like (with default color scheme in **yt**).
+The last density snapshot at _t=2_ is saved as a PNG file. The image below uses the default **yt** colour scheme.
 
 <figure><img src=".gitbook/assets/tutorial_yt1.png" alt="" width="242"><figcaption><p>Results of <code>python plot.py</code></p></figcaption></figure>
 
@@ -251,7 +251,7 @@ To see the results with [VisIt](https://visit-dav.github.io/visit-website/), you
 $ cerisse visit
 ```
 
-This will create a file `movie.visit` in the tutorial directory. To open Visit, type `visit` (or use the appropiate icon).
+This will create a file `movie.visit` in the tutorial directory. To open VisIt, type `visit` (or use the appropriate icon).
 
 <figure><img src=".gitbook/assets/tutorial_Visit1.png" alt=""><figcaption></figcaption></figure>
 
@@ -265,7 +265,7 @@ Adding a plot is easy by just **Add/Pseudocolor/Density**
 
 
 
-The results shows the pseudocolor for density with default visualization options (see Visit manual and webpage for details on costumization). By clicking the arrow in the panel&#x20;
+The results show the pseudocolour for density with default visualisation options (see the VisIt manual and webpage for details on customisation). By clicking the arrow in the panel&#x20;
 
 <figure><img src=".gitbook/assets/tutorial_Visit3.png" alt="" width="375"><figcaption></figcaption></figure>
 
@@ -281,20 +281,20 @@ By **Add/Subset/Levels** we can get an idea of the refinement
 
 <figure><img src=".gitbook/assets/tutorial_Visit5.png" alt="" width="375"><figcaption></figcaption></figure>
 
-Double-cliking on the **Subset/Levels** we can edit the attributes of the plot
+Double-clicking on the **Subset/Levels** we can edit the attributes of the plot
 
 <figure><img src=".gitbook/assets/tutorial_Visit6.png" alt="" width="375"><figcaption></figcaption></figure>
 
-And the final plot should look like, where the solid lines are the limits of refinmement
+And the final plot should look like, where the solid lines are the limits of refinement
 
 <figure><img src=".gitbook/assets/tutorial_Visit7.png" alt=""><figcaption></figcaption></figure>
 
 There is no need to load the entire database—individual time steps can be opened by accessing their respective header files (e.g., `plot/plt02600/Header`).\
-**VisIt** is well-suited for interactive data exploration and also supports Python scripting. For a VisIt tutorial, see the  VisIt users in [VisIt tutorial](http://visitusers.org/index.php?title=VisIt_Tutorial)
+**VisIt** is well-suited for interactive data exploration and also supports Python scripting. For a VisIt tutorial, see [VisIt tutorial](http://visitusers.org/index.php?title=VisIt_Tutorial)
 
-### Paraview
+### ParaView
 
-To use [Paraview](https://www.paraview.org), start Paraview in the usual way and open the `plot\plt...` folder
+To use [ParaView](https://www.paraview.org), start ParaView in the usual way and open the `plot\plt...` folder
 
 <figure><img src=".gitbook/assets/tutorial_Paraview1.png" alt=""><figcaption></figcaption></figure>
 
@@ -314,4 +314,4 @@ And then use the final time to show the final plot (with default options)
 
 <figure><img src=".gitbook/assets/tutorial_Paraview5.png" alt=""><figcaption></figcaption></figure>
 
-Like VisIt, **ParaView** is well-suited for interactive data exploration and supports Python scripting. Both tools offer similar capabilities, including HPC integration, remote visualization, and efficient handling of large datasets—with support for billions of data points. A **Paraview** Tutorial and manual can be found in [Paraview Manual](https://www.paraview.org/Wiki/images/5/5d/ParaViewTutorial41.pdf)
+Like VisIt, **ParaView** is well-suited for interactive data exploration and supports Python scripting. Both tools offer similar capabilities, including HPC integration, remote visualisation, and efficient handling of large datasets—with support for billions of data points. A **ParaView** Tutorial and manual can be found in [ParaView Manual](https://www.paraview.org/Wiki/images/5/5d/ParaViewTutorial41.pdf)

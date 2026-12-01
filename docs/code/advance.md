@@ -1,16 +1,16 @@
 # Advance Step
 
-This page explains how the `advance.cpp` work (located in `src/tim`), that forms the core of the source code and calls the appropiate subroutines. Following the general form:
+This page explains how `advance.cpp` works (located in `src/tim`), that forms the core of the source code and calls the appropriate subroutines. Following the general form:
 
 $$
 \mbox{RHS}(U) = \mbox{Euler} + \mbox{Diffusive} + \mbox{Source}
 $$
 
-The **RHS** is computed in the `compute_rhs` function, while the Runge-Kutta steps are in `advance`function (that calls `compute_rhs`).
+The **RHS** is computed in the `compute_rhs` function, while the Runge-Kutta steps are in the `advance` function (that calls `compute_rhs`).
 
 ## Advance Solution
 
-This function advance the solution a full time step, given a time step.
+This function advances the solution by one time step.
 
 ```cpp
 Real CNS::advance(Real time, Real dt, int /*iteration*/, int /*ncycle*/) {
@@ -23,7 +23,7 @@ void CNS::compute_rhs(MultiFab& statemf, Real dt,
           FluxRegister* fr_as_crse, FluxRegister* fr_as_fine) {
 ```
 
-This function loop inside over all boxes (or _fabs_) in the current computing structure (either GPU or CPU)
+This function loops over all boxes (or _fabs_) in the current computing structure (either GPU or CPU)
 
 ```cpp
 for (MFIter mfi(statemf, false); mfi.isValid(); ++mfi) {
@@ -52,7 +52,7 @@ In case solid geometries are used, the solid markers are computed either from **
 
 ### Convective and Diffusive fluxes
 
-The following lines computes:
+The following lines compute:
 
 $$
 \mbox{RHS}(U)  \leftarrow   \mbox{Euler} + \mbox{Diffusive}
@@ -68,11 +68,11 @@ $$
 #endif
 ```
 
-These lines overwrite the `state` with the RHS value, and the fluxes themselves only depend on the primitive array. The `eflux` and `dflux`functions are defined in the flux definition(see [fluxsolver](https://github.com/salvadornm/cerisse/blob/new_docs/docs/code/fluxsolver.md) ). The state must be set to 0 in the first call.
+These lines overwrite the `state` with the RHS value, and the fluxes themselves only depend on the primitive array. The `eflux` and `dflux` functions are defined in the flux definition(see [fluxsolver](https://github.com/salvadornm/cerisse/blob/new_docs/docs/code/fluxsolver.md) ). The state must be set to 0 in the first call.
 
 ### Wall fluxes
 
-In case of interal solid boundaries coded by **EB** the wall fluxes need to be computed. This is activated only if the box contains the boundary
+For internal solid boundaries coded by **EB** the wall fluxes need to be computed. This is activated only if the box contains the boundary
 
 ```cpp
   FabType t = flag.getType(ebbox);
@@ -81,7 +81,7 @@ In case of interal solid boundaries coded by **EB** the wall fluxes need to be c
   }
 ```
 
-The `ebflux` function is computed in the \`\`\`ebm.h\`\` class and updates state (the RHS) in the cells that contain a boundary. Particular cell treaments
+The `ebflux` function is computed in the \`\`\`ebm.h\`\` class and updates state (the RHS) in the cells that contain a boundary. Particular cell treatments
 
 ### Source Terms
 
