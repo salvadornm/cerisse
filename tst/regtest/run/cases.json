@@ -1,0 +1,70 @@
+{
+  "riemann": {
+    "directory": "num/riemann",
+    "input": "tst/regtest/num/riemann/inputs.riemann",
+    "overrides": [
+      "time_step=0.0001"
+    ],
+    "smoke_steps": 12,
+    "benchmark_steps": 500,
+    "benchmark_overrides": [
+      "amr.n_cell=1536",
+      "amr.max_grid_size_x=128",
+      "time_step=0.00001"
+    ]
+  },
+  "cylinder": {
+    "directory": "ebm/cylinder",
+    "input": "tst/regtest/ebm/cylinder/inputs",
+    "overrides": [
+      "time_step=0.000001"
+    ],
+    "smoke_steps": 12,
+    "benchmark_steps": 160,
+    "geometry_fields": [
+      "vfrac"
+    ]
+  },
+  "polygon_bvh": {
+    "directory": "ibm/polygon_bvh",
+    "input": "exm/ibm/ibm_tests/complex_geom/inputs",
+    "assets": [
+      "complex_polygon.dat"
+    ],
+    "overrides": [
+      "amr.n_cell=128 128",
+      "time_step=0.000001",
+      "ib.plot_surf=0"
+    ],
+    "smoke_steps": 12,
+    "benchmark_steps": 160,
+    "geometry_fields": [
+      "sld"
+    ]
+  },
+  "sod_chem": {
+    "directory": "react/sod_chem",
+    "input": "tst/regtest/react/sod_chem/inputs",
+    "chemistry": true,
+    "overrides": [
+      "time_step=0.0000001"
+    ],
+    "smoke_steps": 24,
+    "benchmark_steps": 200
+  },
+  "riemann_cuda": {
+    "directory": "num/riemann",
+    "input": "tst/regtest/num/riemann/inputs.riemann",
+    "cuda": true,
+    "overrides": [
+      "time_step=0.0001"
+    ],
+    "smoke_steps": 12,
+    "benchmark_steps": 500,
+    "benchmark_overrides": [
+      "amr.n_cell=1536",
+      "amr.max_grid_size_x=128",
+      "time_step=0.00001"
+    ]
+  }
+}
