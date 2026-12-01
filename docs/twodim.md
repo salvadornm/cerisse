@@ -6,7 +6,7 @@ icon: square-2
 
 ## Convection vortex
 
-This test (located in `exm/numerics/covo`) consist of the convection of a two-dimensional vortex in an ideal gas under **Mach = 0.1** using Euler equations. The physical parameters are defined following Onera’s original definition.
+This test (located in `exm/numerics/covo`) consists of the convection of a two-dimensional vortex in an ideal gas under **Mach = 0.1** using Euler equations. The physical parameters are defined following Onera’s original definition.
 
 The vortex in the centre of the domain is defined by the stream function
 
@@ -79,21 +79,21 @@ All the results are presented after **five** flow through times
 
 <figure><img src=".gitbook/assets/covo.png" alt=""><figcaption><p>Vertical velocity, HLLC Riemann Solver with 2nd order reconstruction</p></figcaption></figure>
 
-The Riemann solvers shows strong dissipation. Using the skew-symmetric 4th-order central scheme (without any high-frequency damping), the results exhibit less dissipation and are very clsoe to the exact solution.
+The Riemann solver shows strong dissipation. Using the skew-symmetric 4th-order central scheme (without any high-frequency damping), the results exhibit less dissipation and are very close to the exact solution.
 
 <figure><img src=".gitbook/assets/covo_skew.png" alt=""><figcaption><p>Vertical velocity, skew-symmetric 4th order, without damping</p></figcaption></figure>
 
-The distribution of vertical velocity can be seeen
+The distribution of vertical velocity can be seen
 
 <figure><img src=".gitbook/assets/covo_vel.png" alt=""><figcaption><p>Evolution of vertical velocity over five flow through times</p></figcaption></figure>
 
 ## Shock Reflection
 
-This test ins a **Mach 10** shock wave incident at 30 degrees (with adiabatic ratio of 1.4). The initial conditions are given in [Berger & Colella (1989)](https://doi.org/10.1016/0021-9991\(89\)90035-1). The top boundary condition varies with time to follow the shock following the unshocked speed. This test uses a tilted domain without EB.
+This test involves a **Mach 10** shock wave incident at 30 degrees (with adiabatic ratio of 1.4). The initial conditions are given in [Berger & Colella (1989)](https://doi.org/10.1016/0021-9991\(89\)90035-1). The top boundary condition varies with time to follow the shock following the unshocked speed. This test uses a tilted domain without EB.
 
-| Tested   |         grid        |                           comment |
-| -------- | :-----------------: | --------------------------------: |
-| gcc 11.4 | **56x16**(3 levels) | Euler,MUSCL 200 teps (t=0.2), AMR |
+| Tested   |         grid        |                             comment |
+| -------- | :-----------------: | ----------------------------------: |
+| gcc 11.4 | **56x16**(3 levels) | Euler, MUSCL 200 steps (t=0.2), AMR |
 
 ### Boundary Condition Implementation
 
@@ -125,7 +125,7 @@ This test case is an example on how to incorporate complex boundary conditions u
 
 The density iso-contours and mesh refinement looks like:
 
-<figure><img src=".gitbook/assets/shock_reflec.png" alt="" width="563"><figcaption><p>Grid refinement for the Shock reflection case, with denisty iso-controus in red</p></figcaption></figure>
+<figure><img src=".gitbook/assets/shock_reflec.png" alt="" width="563"><figcaption><p>Grid refinement for the Shock reflection case, with denisty iso-contours in red</p></figcaption></figure>
 
 Comparing 3 and 6 refinement levels. Detail Due to the increased resolution, a Kelvin-Helmholtz rollup can be seen along the principal slip line
 
@@ -151,9 +151,9 @@ This test case includes only a diffusion term and, as a result, does not conserv
 
 ### Results
 
-The Initial conditions in temperature is
+The initial temperature distribution is
 
-<figure><img src=".gitbook/assets/exm_diff_0.png" alt=""><figcaption><p>Initial condition wuth a Gaussian hot spot</p></figcaption></figure>
+<figure><img src=".gitbook/assets/exm_diff_0.png" alt=""><figcaption><p>Initial condition with a Gaussian hot spot</p></figcaption></figure>
 
 At t=0.02 and with 2 AMR levels, refining on density fluctuations
 
@@ -179,11 +179,11 @@ typedef rhs_dt<no_euler_t, viscous_t<methodparm_t, ProbClosures>, user_source_t<
 
 The results are compared to the analytical solution for a bulk **Reynolds number of 50**, a volumetric flow rate of 1 cubic meter per second, and a channel width of 1. This example also demonstrates the use of non-dimensional units by relating viscosity to the Reynolds number.
 
-<figure><img src=".gitbook/assets/viscwall.png" alt=""><figcaption><p>Axial velocity calculated with Cerisse compared to analtycal expression</p></figcaption></figure>
+<figure><img src=".gitbook/assets/viscwall.png" alt=""><figcaption><p>Axial velocity calculated with Cerisse compared to analytical expression</p></figcaption></figure>
 
 ## Supersonic flow Forward Step
 
-This example examines the behaviour of EBM in simple canonical case (located in `exm/forward_step`) The test consists of a supersonic flow in a channel at **Mach 3** , with facing a step of height **0.2 h**, where h is the channel height. The flow configuration is the same used by [Woodward and Collela (1984)](https://www.sciencedirect.com/science/article/abs/pii/0021999184901426) and the main parameters are summarised below (using non-dimensional units)
+This example examines the behaviour of EBM in simple canonical case (located in `exm/forward_step`) The test consists of a supersonic flow in a channel at **Mach 3** , with facing a step of height **0.2 h**, where h is the channel height. The flow configuration is the same used by [Woodward and Colella (1984)](https://www.sciencedirect.com/science/article/abs/pii/0021999184901426) and the main parameters are summarised below (using non-dimensional units)
 
 | parameter | value |
 | --------- | ----- |
@@ -197,11 +197,11 @@ where a perfect gas with $$\gamma=1.4$$ is used. The simulation runs until time 
 $ python ./plot.py
 ```
 
-<figure><img src=".gitbook/assets/forwardstep.png" alt=""><figcaption><p>Figure 1: Composite image of four method son the 240 x 80 mesh using the plot.py script. Resukst shown at t=4</p></figcaption></figure>
+<figure><img src=".gitbook/assets/forwardstep.png" alt=""><figcaption><p>Figure 1: Composite image of four methods on the 240 x 80 mesh using the <strong>plot.py</strong> script. Results shown at t=4</p></figcaption></figure>
 
-<figure><img src=".gitbook/assets/stepfig1.png" alt=""><figcaption><p>Figure 2: Three different meshes using Skew-symmetrtic 4th order methods with dissipation. Results shown at t=4.</p></figcaption></figure>
+<figure><img src=".gitbook/assets/stepfig1.png" alt=""><figcaption><p>Figure 2: Three different meshes using Skew-symmetric 4th order methods with dissipation. Results shown at t=4.</p></figcaption></figure>
 
-<figure><img src=".gitbook/assets/stepfig2.png" alt=""><figcaption><p>Figure 3: Three different methods with a mesh 480 x 160. Skew 4th order, Rusanov first order and the HLLC Riemann Solver with 2n order reconstruction</p></figcaption></figure>
+<figure><img src=".gitbook/assets/stepfig2.png" alt=""><figcaption><p>Figure 3: Three different methods with a mesh 480 x 160. Skew 4th order, Rusanov first order and the HLLC Riemann Solver with second order reconstruction</p></figcaption></figure>
 
 ## Hypersonic flow over a cylinder
 
@@ -236,10 +236,10 @@ This implies that, without any form of redistribution, the CFL number may need t
 ## Von-Karmann vortex behind a square cylinder
 
 The set-up (located in `exm/ebm/cylinder_visc`) where a flow of **Mach=0.5** and **Reynolds=100**. The wall is maintained isothermal with a wall temperature approximately 5.2 times the free stream.\
-The mesh consist of a 400 x 200 mesh, with two levels of refinement close to the body.\
+The mesh consists of a 400 x 200 mesh, with two levels of refinement close to the body.\
 Skew-symmetric 4th order, using dissipation, with constants **C2=0.5** and **C4=0.016**.
 
-<figure><img src=".gitbook/assets/VonKarmann0000.png" alt=""><figcaption><p>Figure 6: Vorticity plots, showing the Von-Karmman sheet after the square cylinder. <br>Dimensions scaled with the half width of the square </p></figcaption></figure>
+<figure><img src=".gitbook/assets/VonKarmann0000.png" alt=""><figcaption><p>Figure 6: Vorticity plots, showing the von Kármán sheet after the square cylinder. <br>Dimensions scaled with the half width of the square </p></figcaption></figure>
 
 Density contour plots can be seen by (Figure 6 obtained with Visit)
 
@@ -249,9 +249,9 @@ $ python plot.py
 
 ## Planar Flame
 
-The set-up (located in `exm/planar_flame`) corresponds to a freely propagating two-dimensional hydrogen/aire premixed flame at **0.5** equivalence ratio.
+The set-up (located in `exm/planar_flame`) corresponds to a freely propagating two-dimensional hydrogen-air premixed flame at **0.5** equivalence ratio.
 
-The unburn parameters are (1 atm at 298 K):
+The unburned-gas parameters are (1 atm at 298 K):
 
 | parameter  | value     |
 | ---------- | --------- |
@@ -262,7 +262,7 @@ The unburn parameters are (1 atm at 298 K):
 
 The domain is approximately 200 x 200 flame thickness (85 x 85 mm). At these conditions the laminar burning velocity is 0.49 m/s.
 
-The flame is initiliased with **1D flame profiles** obtained from [Cantera](https://cantera.org/)  using [PMF](chemistry.md#premixed-flame-initialisation)\
+The flame is initialised with **1D flame profiles** obtained from [Cantera](https://cantera.org/)  using [PMF](chemistry.md#premixed-flame-initialisation)\
 by the addition of the following lines in `prob.h`
 
 ```cpp
@@ -286,7 +286,7 @@ The `void prob_initdata` function has an additional argument`Utility* util = nul
 USE_UTILITIES = TRUE
 ```
 
-This allow to use the utilities class (see [SET-UP](prob.md#utility)). In the input file the following options have been set
+This allows the use of the utilities class (see [SET-UP](prob.md#utility)). In the input file the following options have been set
 
 ```
 # Utilities
@@ -298,7 +298,7 @@ pmf.do_cellAverage = 1
 pmf.v = 1
 ```
 
-The last one, are the required utility (**PMF**) and options (file name, average, etc).\
+TThe last entries specify the required utility (**PMF**) and options (file name, average, etc).\
 It follows [PelePhysics Utility](https://pelephysics.readthedocs.io/en/latest/Utility.html)
 
 {% hint style="danger" %}

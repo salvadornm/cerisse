@@ -68,7 +68,7 @@ $$
 #endif
 ```
 
-These lines overwrite the `state` with the RHS value, and the fluxes themselves only depend on the primitive array. The `eflux` and `dflux`functions are defined in the flux definition(see [fluxsolver](fluxsolver.md) ). The state must be set to 0 in the first call.
+These lines overwrite the `state` with the RHS value, and the fluxes themselves only depend on the primitive array. The `eflux` and `dflux`functions are defined in the flux definition(see [fluxsolver](https://github.com/salvadornm/cerisse/blob/new_docs/docs/code/fluxsolver.md) ). The state must be set to 0 in the first call.
 
 ### Wall fluxes
 

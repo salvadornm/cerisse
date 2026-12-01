@@ -1,3 +1,26 @@
+---
+layout:
+  width: default
+  title:
+    visible: true
+  description:
+    visible: true
+  tableOfContents:
+    visible: true
+  outline:
+    visible: true
+  pagination:
+    visible: true
+  metadata:
+    visible: true
+  tags:
+    visible: true
+  actions:
+    visible: true
+  anchors:
+    visible: true
+---
+
 # Welcome
 
 <div align="center"><img src=".gitbook/assets/Intro.png" alt=""></div>
@@ -14,7 +37,7 @@ DOCUMENTATION is not complete yet. Work in progress !!
 
 #### Applications
 
-The solver is designed for studying high-speed, turbulent reactive flows in a range of advanced engineering and scientific applications. Examples include supersonic and hypersonic combustion in scramjets, rocket engine combustion chambers, detonation and deflagration-to-detonation transition phenomena, gaseous explosion scenarios, gas turbine combustion, thermoacustics, and shock tube experiments. Additionally, it can model external aerothermodynamics in hypersonic vehicles, spacecraft re-entry, and planetary atmospheric entry. The implementation of non-ideal equations of state further extends its applicability to systems involving cryogenic flows, such as liquid-propellant rocket engines, liquid hydrogen pipelines, and rapid cryogenic cooling processes.
+The solver is designed for studying high-speed, turbulent reactive flows in a range of advanced engineering and scientific applications. Examples include supersonic and hypersonic combustion in scramjets, rocket engine combustion chambers, detonation and deflagration-to-detonation transition phenomena, gaseous explosion scenarios, gas turbine combustion, thermoacoustics, and shock tube experiments. Additionally, it can model external aerothermodynamics in hypersonic vehicles, spacecraft re-entry, and planetary atmospheric entry. The implementation of non-ideal equations of state further extends its applicability to systems involving cryogenic flows, such as liquid-propellant rocket engines, liquid hydrogen pipelines, and rapid cryogenic cooling processes.
 
 #### Philosophy
 
@@ -24,13 +47,13 @@ The primary goal of Cerisse is to streamline the implementation of new numerical
 
 Cerisse does not rely on a single numerical scheme; instead, users can select from a range of schemes within the **finite volume** framework, each offering different trade-offs in speed and accuracy. Available options include central-difference, skew-symmetric, WENO, TENO, and KEEP schemes, or users can create custom solvers tailored to their specific needs. The code is structured to facilitate the development of new models and methods within this framework.
 
-Additionally, Cerisse includes advanced LES and combustion models—such as Eulerian Stochastic Fields, Partial Stirred Reactor, and Artificial Thickening Flame—representing the latest in LES turbulent combustion modeling advancements.
+Additionally, Cerisse includes advanced LES and combustion models, such as Eulerian Stochastic Fields, Partially Stirred Reactor, and Artificial Thickened Flame, representing the latest in LES turbulent combustion modeling advancements.
 
 #### Implementation
 
 Cerisse is written in C++ and makes extensive use of templates. Problem definition and solver selection are handled through a C++ file, enabling efficient code execution at the cost of longer compilation times. The design minimizes dependencies, ensuring the code uses only what is necessary. Cerisse is compatible with both Linux and macOS, supports parallelization using MPI or using GPUs.
 
-Cerisse uses AMREX libraries [AMREX](https://amrex-codes.github.io/amrex/), which ensures effective parallelization in GPU and CPU, as well as [PelePhysics](https://pelephysics.readthedocs.io/en/latest/) repository for chemistry and transport models. However, simpler (or more complex) Thermodynamics and Transport models can be used and integrated. Cerisse does not use a _mesh_ and complex geometries are represented by incorporating directly the geometry. Results can be visualised by common open post-processing tools or load into python for further analysis.
+Cerisse uses the [AMReX](https://amrex-codes.github.io/amrex/) libraries, which ensures effective parallelization in GPU and CPU, as well as the [PelePhysics](https://pelephysics.readthedocs.io/en/latest/) repository for chemistry and transport models. However, simpler (or more complex) thermodynamic and transport models can be used and integrated. Cerisse uses structured Cartesian grids, with complex geometries represented through embedded or immersed boundary methods. Results can be visualised by common open post-processing tools or loaded into python for further analysis.
 
 #### Download and Install
 

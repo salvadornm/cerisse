@@ -16,7 +16,7 @@ are used for a fixed total problem size.
 
 _Architecture_\
 Single node AMD Rome EPYC 7742 up to 128 cores\
-&#xNAN;_&#x53;oftware Modules_
+_&#x53;oftware Modules_
 
 |  #  | Module                                  |
 | :-: | --------------------------------------- |
@@ -50,7 +50,7 @@ The test case is a TGV 128 x 128 x 128, Mach=1.25, Re=1600, with fix CFL=0.3 usi
 ## Strong scaling CX2 multi-node
 
 Same as single-node scaling but with different \
-&#xNAN;_&#x53;oftware Modules_
+_&#x53;oftware Modules_
 
 | # | Module                              |
 | - | ----------------------------------- |

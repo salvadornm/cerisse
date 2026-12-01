@@ -245,7 +245,7 @@ The last density snaphot at _t=2_ will be saved into a png file, which looks lik
 
 ### Visit
 
-To see the results with [VisIt](https://visit-dav.github.io/visit-website/), you can use the script **cerisse**, to open all directories at the same time (to make an animation for example). See [Tips](tips.md) to set-up the script.
+To see the results with [VisIt](https://visit-dav.github.io/visit-website/), you can use the script **cerisse**, to open all directories at the same time (to make an animation for example). See [Tips](https://github.com/salvadornm/cerisse/blob/new_docs/docs/tips.md) to set-up the script.
 
 ```bash
 $ cerisse visit

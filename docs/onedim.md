@@ -11,11 +11,11 @@ coverY: 0
 
 ## Sod's Shock Tube
 
-The Sod Shock tube is a classical Riemann problem used to test the accuracy of computational methods, in particular the capacity of numerical methods to handle shocks.
+The Sod shock tube is a classical Riemann problem used to test the accuracy of computational methods, in particular the capacity of numerical methods to handle shocks.
 
-The initial conditions are very simple for this problem: a contact discontinuity separating a gas with different pressure and density, and zero velocity everywhere. In the standard case the density and pressure on the left are unity, The density on the right side of the diaphragm is 0.125 and the pressure is 0.1. More details about this classic case can be obtained from [Laney](https://www.cambridge.org/core/books/computational-gasdynamics/B216E16E4B62AC2C4E1AFD6811AFE0EA) and [Toro](https://link.springer.com/book/10.1007/b79761) books. The solution is plotted at _t=0.2_ The exact solution is calculated using [ToroExact](https://github.com/tahandy/ToroExact)
+The initial conditions are very simple for this problem: a diaphragm separating two gas states with different pressures and densities. In the standard case the density and pressure on the left are unity. The density on the right side of the diaphragm is 0.125 and the pressure is 0.1. More details about this classic case can be obtained from the book by [Laney](https://www.cambridge.org/core/books/computational-gasdynamics/B216E16E4B62AC2C4E1AFD6811AFE0EA) and [Toro](https://link.springer.com/book/10.1007/b79761). The solution is plotted at _t=0.2_ The exact solution is calculated using [ToroExact](https://github.com/tahandy/ToroExact)
 
-The example is located in the folder `numerics/riemmann`. After compiling using `make`, to run type
+The example is located in the folder `numerics/riemann`. After compiling using `make`, to run type
 
 ```bash
 $ ./main1d.gnu.MPI.ex inputs
@@ -37,7 +37,7 @@ Results with some numerical schemes are below, all results with 96 cells:
 
 ## Shu-Osher problem
 
-The problem corresponds to an Mach 3 shock propagating into a field with small density disturbances, which can be interpreted as entropy disturbances. The solution is compared against a reference solution obtained using a fine mesh.
+The problem corresponds to a Mach 3 shock propagating into a field with small density disturbances, which can be interpreted as entropy disturbances. The solution is compared against a reference solution obtained using a fine mesh.
 
 The example is located in the folder `numerics/shu`. After compiling using `make` to run type
 
@@ -51,7 +51,7 @@ Results can be seen using
 $ python plot.py
 ```
 
-The table belows shows an approximate relative cost (gcc version 11, 1 core, CFL fix 0.3)
+The table below shows an approximate relative cost (gcc version 11, one core with a fixed CFL number of 0.3)
 
 | Run                      | Mesh | Run Time |
 | ------------------------ | ---- | -------- |
@@ -77,7 +77,7 @@ The results are compared with Cantera using the class cantera.Reactor. The Cante
 
 To compile, run: `make TPL` followed by `make`
 
-The GNUMakefile options are
+The GNUmakefile options are:
 
 ```
 # PelePhysics
@@ -87,7 +87,7 @@ CHEMISTRY_MODEL := LiDryer
 USE_PELEPHYSICS = TRUE
 ```
 
-and the [Li and Dryer](https://doi.org/10.1002/kin.20026) hydrogen mechanism is used. Additional options the input file are
+and the [Li and Dryer](https://doi.org/10.1002/kin.20026) hydrogen mechanism is used. Additional options in the input file are:
 
 ```
 cns.reactor_type = "ReactorCvode"

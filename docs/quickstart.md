@@ -1,6 +1,30 @@
 ---
 cover: .gitbook/assets/cover2.png
 coverY: 0
+layout:
+  width: default
+  cover:
+    visible: true
+    size: full
+    mask: none
+  title:
+    visible: true
+  description:
+    visible: true
+  tableOfContents:
+    visible: true
+  outline:
+    visible: true
+  pagination:
+    visible: true
+  metadata:
+    visible: true
+  tags:
+    visible: true
+  actions:
+    visible: true
+  anchors:
+    visible: true
 ---
 
 # QuickStart
@@ -31,17 +55,17 @@ gh repo clone salvadornm/cerisse
 
 ### Pre-requisites
 
-1. **C++ compiler** A compiler with C++20 standard is required. Examples include **gcc version 8** and above  and **Clang  version  10** and above (both compilers may need `-std=c++20` flag)
-2. **GNU Makefile** It will usually be installed by default in most systems (MacOS/Linux)
-3. **MPI libraries** (optional) required for parallel simulations. Similarly CUDA/OpenMPI may be required for more advanced parallelization strategies.
-4. **cmake** (optional) required for some installation options, mostly related to GPU and chemistry. Easy to install, version required **>3.2**
+1. **C++ compiler.** A compiler with C++20 standard is required. Examples include **gcc version 10** and above  and **Clang  version  10** and above (both compilers may need `-std=c++20` flag)
+2. **GNU Makefile.** It will usually be installed by default in most systems (MacOS/Linux)
+3. **MPI libraries.** (optional) required for parallel simulations. Similarly CUDA/OpenMPI may be required for more advanced parallelization strategies.
+4. **CMake** (optional) required for some installation options, mostly related to GPU and chemistry. Easy to install, version required **>3.2**
 5. **AMReX** AMR libraries [AMREX](https://amrex-codes.github.io/amrex/) This is the AMR library that controls grid generation/IO/parallelization. Required for the code, see [Installation AMREX and PelePhysics](quickstart.md#installation-amrex-and-pelephysics)
-6. **PelePhysics** (optional)  Is a repository of physics databases [PelePhysics](https://github.com/AMReX-Combustion/PelePhysics) It is required for complex chemistry and transport properties. Includig stiff chemcial sytems integration. It also has, spray , soot and radiation modules as well as many support utilities for Pele suite of codes that can also be used in Cerisse. To install see [Installation AMREX and PelePhysics](quickstart.md#installation-amrex-and-pelephysics) If the chemistry solvers are used, the **SUNDIALS** library will need to be installed as well [Installation SUNDIALS](quickstart.md#installation-sundials)
+6. **PelePhysics** (optional)  Is a repository of physics databases [PelePhysics](https://github.com/AMReX-Combustion/PelePhysics) It is required for complex chemistry and transport properties. Including stiff chemicial systems integration. It also has, spray , soot and radiation modules as well as many support utilities for the Pele suite of codes that can also be used in Cerisse. To install see [Installation AMREX and PelePhysics](quickstart.md#installation-amrex-and-pelephysics) If the chemistry solvers are used, the **SUNDIALS** library will need to be installed as well [Installation SUNDIALS](quickstart.md#installation-sundials)
 7. **CGAL** (optional) This is the Computational Geometry Algorithms Library [CGAL](https://www.cgal.org), required to do the needed geometric computation in the case of [immersed boundaries](theory/ibmeb.md#immersed-boundaries). To install see [Installation CGAL](quickstart.md#installation-cgal)
-8. **Visualization** Cerisse/AMREx/PeleC format is supported by [VisIt](https://visit-dav.github.io/visit-website/), [Paraview](https://www.paraview.org), [yt](https://yt-project.org) (allows Python) and check for more options [AMReX Visualization](https://amrex-codes.github.io/amrex/docs_html/Visualization.html)
+8. **Visualization** Cerisse/AMREx/PeleC format is supported by [VisIt](https://visit-dav.github.io/visit-website/), [ParaView](https://www.paraview.org), [yt](https://yt-project.org) (allows Python) and check for more options [AMReX Visualization](https://amrex-codes.github.io/amrex/docs_html/Visualization.html)
 
 {% hint style="success" %}
-There is a bash script in `bin/checkreq.sh` that will check if basic requirements are met in your local machine.
+There is a bash script in `bin/checkreq.sh` that will check if basic requirements are met on your local machine.
 {% endhint %}
 
 #### Installation AMREX and PelePhysics
@@ -55,10 +79,10 @@ $ ./install.sh safe
 
 The installation script connects to GitHub and downloads the required external dependencies.
 
-Running `./install.sh git` installs the latest commit from the development branch of AMReX.\
-Running `./install.sh safe` installs tested stable versions: **AMReX 25.09** and **PelePhysics 25.04**.
+Running `./install.sh git`  will install latest commit from the development branch of AMReX.\
+Running `./install.sh safe`  will install stable versions: **AMReX 25.09** and **PelePhysics 25.04**.
 
-The exact package versions and available installation options can be checked with: `./install help`\
+The exact package versions and available options can be checked with: `./install help`\
 Download sizes are modest (approximately **27 MB for AMReX** and **30 MB for PelePhysics**), so installation is typically fast on a standard internet connection.
 
 All downloaded dependencies and installation files are stored under `cerisse/lib`.
@@ -66,7 +90,7 @@ All downloaded dependencies and installation files are stored under `cerisse/lib
 #### Installation CGAL
 
 There are two ways to  install CGAL libraries that are required  for complex boundaries using IBM. \
-In **Linux systems**&#x20;
+On **Linux systems**&#x20;
 
 ```bash
 $ cd cerisse/lib/
