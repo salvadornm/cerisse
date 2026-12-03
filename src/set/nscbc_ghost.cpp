@@ -48,6 +48,7 @@ void CNS::compute_nscbc_ghostcell_rhs( amrex::MultiFab& stage_state)
     const auto nshi = CNS::nscbc_hi;
     const auto parm_lo = CNS::nscbc_parm_lo;
     const auto parm_hi = CNS::nscbc_parm_hi;
+    const int order = CNS::nscbc_order;
 
     const int nprim  = cls_h.NPRIM;
     const int ng     = cls_h.NGHOST;
@@ -142,7 +143,7 @@ void CNS::compute_nscbc_ghostcell_rhs( amrex::MultiFab& stage_state)
 
                 nscbc::add_lodi_ghost_rhs_to_cons <PROB::ProbClosures>(
                         iv,dir,side_sign,dxinv,
-                        cls_d,qp,rhs,nscbc_order,nscbc_type, parm, transverse_stencil_available); //NEW
+                        cls_d,qp,rhs,order,nscbc_type, parm, transverse_stencil_available); //NEW
             });
     }
 }

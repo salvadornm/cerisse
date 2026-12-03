@@ -8,7 +8,6 @@
 #include <nscbc.h>
 
 // 
-#include "mandebug.h"
 
 
 #ifdef CNS_USE_FSI

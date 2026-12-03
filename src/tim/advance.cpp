@@ -4,7 +4,6 @@
 #include <prob.h>
 #include <iomanip>
 // 
-#include "mandebug.h"
 
 #ifdef AMREX_USE_GPIBM
 #include <ibm_solver.h>

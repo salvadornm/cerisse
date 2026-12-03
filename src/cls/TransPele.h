@@ -82,11 +82,11 @@ class transport_Pele_t {
   AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE Real get_ei_min() const {
 
     const Real gamma   = 1.40;   // ratio of specific heats
-    const Real mw = 28.96e-3;  // mean molecular weight air kg/mol
     const Real gamma_m1 = gamma - Real(1.0);
     const Real o_gamma_m1 = Real(1.0)/gamma_m1;
     
 #if CLIP_TEMPERATURE_MIN
+    const Real mw = 28.96e-3;  // mean molecular weight air kg/mol
     return gas_constant/mw * min_temp() * o_gamma_m1; // based on molecular weight air and gamma =1.4
 #else
     return min_press() * o_gamma_m1;
