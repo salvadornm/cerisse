@@ -10,7 +10,7 @@
 #include <Constants.h>
 #include <NumParam.h>
 
-#include <random>
+#include <cstdint>
 
 // Periodic Turbulent channel
 
@@ -98,6 +98,23 @@ void inline inputs() {
 
 }
 
+// SplitMix64 produces repeatable perturbations without host RNG state.
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+std::uint64_t channel_random_bits(std::uint64_t& seed) {
+  seed += 0x9e3779b97f4a7c15ULL;
+  std::uint64_t bits = seed;
+  bits = (bits ^ (bits >> 30)) * 0xbf58476d1ce4e5b9ULL;
+  bits = (bits ^ (bits >> 27)) * 0x94d049bb133111ebULL;
+  return bits ^ (bits >> 31);
+}
+
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+double channel_random_signed(std::uint64_t& seed) {
+  constexpr double inv_two_to_53 = 1.0 / 9007199254740992.0;
+  return 2.0 * (static_cast<double>(channel_random_bits(seed) >> 11)
+                * inv_two_to_53) - 1.0;
+}
+
 // initial condition
 AMREX_GPU_DEVICE AMREX_FORCE_INLINE void
 prob_initdata(int i, int j, int k, Array4<Real> const &state,
@@ -119,11 +136,11 @@ prob_initdata(int i, int j, int k, Array4<Real> const &state,
   // local vars
   Real rho,eint, T, P,u[3],ufluc[3]={0.0, 0.0, 0.0};  
   
-  std::random_device rd;
-  std::mt19937 generator(rd());
-  std::uniform_real_distribution<double> distribution(-1.0,1.0);
-  std::uniform_real_distribution<double> distribution2(-0.01,0.01);
-  double rn = distribution(generator);
+  // Base the stream on global cell indices, independent of box layout.
+  std::uint64_t seed = static_cast<std::uint64_t>(i);
+  seed = channel_random_bits(seed) ^ static_cast<std::uint64_t>(j);
+  seed = channel_random_bits(seed) ^ static_cast<std::uint64_t>(k);
+  const double rn = channel_random_signed(seed);
 
   // fluctuations
   
@@ -138,8 +155,8 @@ prob_initdata(int i, int j, int k, Array4<Real> const &state,
   Real freqz[NFREQ],Amp[NFREQ],freqx[NFREQ];
   for (int l=0;l<NFREQ;l++) 
   {
-    double r1 = distribution2(generator);
-    double r2 = distribution2(generator);
+    const double r1 = 0.01 * channel_random_signed(seed);
+    const double r2 = 0.01 * channel_random_signed(seed);
     //r1= 0.0; r2=0.0;
     Amp[l]   = 0.05/(l+1);
     freqx[l] = l*2.0*M_PI*x/Lx + r1*M_PI;

@@ -1,0 +1,26 @@
+# Uniform Cartesian grid. Time is dimensional (seconds).
+max_step = 4
+time_step = 3.197667057074755e-08
+
+geometry.coord_sys = 0
+geometry.is_periodic = 1 0 1
+geometry.prob_lo = 0 0 0
+geometry.prob_hi = 0.08601680685528854 0.01369 0.02867226895176285
+cns.lo_bc = -1 6 -1
+cns.hi_bc = -1 6 -1
+cns.order_rk = 3
+cns.stages_rk = 3
+cns.verbose = 0
+cns.strict_positivity = 1
+
+amr.n_cell = 16 16 16
+amr.max_level = 0
+amr.blocking_factor = 1
+amr.max_grid_size = 32
+amr.plot_files_output = 1
+amr.plot_file = plt
+amr.plot_int = 1
+amr.derive_plot_vars = temperature
+amr.checkpoint_files_output = 0
+amr.check_file = chk
+amr.check_int = 1
