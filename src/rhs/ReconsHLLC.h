@@ -23,6 +23,20 @@
 ///   static constexpr Real plm_theta   = 1.5_rt; // used by MUSCL/PLM
 ///   static constexpr Real teno_cutoff = 0.0_rt; // used by TENO
 ///
+/// Optional compile-time member (defaults to false when omitted):
+///   static constexpr bool low_mach_correction = false;
+///
+/// To enable it in the case's reconstruction parameter struct:
+///   static constexpr bool recon_char_var = false;
+///   static constexpr bool low_mach_correction = true;
+///
+/// The correction preserves reconstructed face-velocity means and scales normal
+/// and tangential jumps by min(1, max(M_L, M_R)). Mach numbers use full velocity
+/// magnitudes and sound speeds from the two cells adjacent to the face.
+/// Density and pressure are unchanged; total energies use corrected velocities.
+/// Enabling the correction with characteristic reconstruction is rejected at
+/// compile time. The separate first-order boundary flux path is unchanged.
+///
 /// Notes:
 /// - If recon_char_var=false, primitive variables are reconstructed directly.
 /// - With IBM/EB markers, fluxes at solid/covered faces are skipped, matching Riemann.h.
@@ -38,6 +52,18 @@ class reconshllc_t {
   static constexpr int recon_scheme = param::recon_scheme;
   static constexpr int recon_sys = param::recon_sys;
   static constexpr bool recon_char_var = param::recon_char_var;
+
+  static constexpr bool low_mach_correction = []() constexpr {
+    if constexpr (requires { param::low_mach_correction; }) {
+      return param::low_mach_correction;
+    } else {
+      return false;
+    }
+  }();
+
+  static_assert(
+      !low_mach_correction || !recon_char_var,
+      "Low-Mach correction requires primitive reconstruction.");
 
   // Local characteristic-variable layout.  It mirrors hydro.H but avoids relying
   // on Pele index_macros.H names inside Cerisse problem files.
@@ -203,6 +229,38 @@ class reconshllc_t {
     }
   }
 
+  // Thornber low-Mach velocity correction.
+  // Implementation: 01/11/26 - Giuseppe Tempesta - Queen's University Belfast
+
+  AMREX_GPU_DEVICE AMREX_FORCE_INLINE void apply_thornber_low_mach(
+      Real& ul, Real& ut1l, Real& ut2l, const Real cl,
+      Real& ur, Real& ut1r, Real& ut2r, const Real cr) const noexcept {
+
+    const Real speed_l =
+        std::sqrt(ul * ul + ut1l * ut1l + ut2l * ut2l);
+    const Real speed_r =
+        std::sqrt(ur * ur + ut1r * ut1r + ut2r * ut2r);
+
+    const Real mach_l = (cl > 0.0_rt) ? speed_l / cl : 1.0_rt;
+    const Real mach_r = (cr > 0.0_rt) ? speed_r / cr : 1.0_rt;
+    const Real z = amrex::min(1.0_rt, amrex::max(mach_l, mach_r));
+
+    const Real normal_average = 0.5_rt * (ul + ur);
+    const Real normal_jump = 0.5_rt * z * (ul - ur);
+    ul = normal_average + normal_jump;
+    ur = normal_average - normal_jump;
+
+    const Real tangential_1_average = 0.5_rt * (ut1l + ut1r);
+    const Real tangential_1_jump = 0.5_rt * z * (ut1l - ut1r);
+    ut1l = tangential_1_average + tangential_1_jump;
+    ut1r = tangential_1_average - tangential_1_jump;
+
+    const Real tangential_2_average = 0.5_rt * (ut2l + ut2r);
+    const Real tangential_2_jump = 0.5_rt * z * (ut2l - ut2r);
+    ut2l = tangential_2_average + tangential_2_jump;
+    ut2r = tangential_2_average - tangential_2_jump;
+  }
+
   AMREX_GPU_DEVICE AMREX_FORCE_INLINE void hllc(
       const Real rl, const Real ul, const Real pl, const Real ut1l,
       const Real ut2l, const Real el, const Real yl[NUM_SPECIES], const Real cl,
@@ -339,6 +397,15 @@ class reconshllc_t {
       normalize_Y(yl);
       normalize_Y(yr);
 #endif      
+    }
+
+    if constexpr (low_mach_correction) {
+      const Real sound_speed_l = q(iv - iv_dir, cls.QC);
+      const Real sound_speed_r = q(iv, cls.QC);
+
+      apply_thornber_low_mach(
+          ul, ut1l, ut2l, sound_speed_l,
+          ur, ut1r, ut2r, sound_speed_r);
     }
 
     Real el, er, cl, cr;
