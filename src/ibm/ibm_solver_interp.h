@@ -65,10 +65,13 @@ int best_mirror_stencil(
     int& best_i, int& best_j, int& best_k)
 {
     int best_fluid = -1;
+    // External flows use the stencil containing the image point. Only
+    // internal flows (e.g. pipes) search shifted blocks near the wall.
+    constexpr int n_offsets = interior_is_solid ? 1 : 2;
     const int offsets[] = {0, -1};
 #if (AMREX_SPACEDIM == 2)
-    for (int oi = 0; oi < 2; ++oi) {
-      for (int oj = 0; oj < 2; ++oj) {
+    for (int oi = 0; oi < n_offsets; ++oi) {
+      for (int oj = 0; oj < n_offsets; ++oj) {
         const int ci = i + offsets[oi];
         const int cj = j + offsets[oj];
         if (!bx.contains(IntVect(ci, cj)) ||
@@ -81,9 +84,9 @@ int best_mirror_stencil(
       }
     }
 #else
-    for (int oi = 0; oi < 2; ++oi) {
-      for (int oj = 0; oj < 2; ++oj) {
-        for (int ok = 0; ok < 2; ++ok) {
+    for (int oi = 0; oi < n_offsets; ++oi) {
+      for (int oj = 0; oj < n_offsets; ++oj) {
+        for (int ok = 0; ok < n_offsets; ++ok) {
           const int ci = i + offsets[oi];
           const int cj = j + offsets[oj];
           const int ck = k + offsets[ok];
@@ -319,10 +322,12 @@ void computeIPweights(
       for (int d = 0; d < AMREX_SPACEDIM; ++d) {
         Real lo = prob_lo[d] + Real(base_ijk[d] + 0.5_rt) * dxyz[d];
         frac[d] = (imp_xyz(iim, d) - lo) / dxyz[d];
-        // A shifted stencil can place the image point outside its cell-center
-        // bounds. Clamp to the nearest edge so trilinear weights stay nonnegative.
-        frac[d] = (frac[d] < Real(0.0)) ? Real(0.0) :
-                  ((frac[d] > Real(1.0)) ? Real(1.0) : frac[d]);
+        if constexpr (!interior_is_solid) {
+          // A shifted stencil can place the image point outside its cell-center
+          // bounds. Clamp to the nearest edge so trilinear weights stay nonnegative.
+          frac[d] = (frac[d] < Real(0.0)) ? Real(0.0) :
+                    ((frac[d] > Real(1.0)) ? Real(1.0) : frac[d]);
+        }
       }
       int  sumfluid   = 0;
       Real sumweights = Real(0.0);

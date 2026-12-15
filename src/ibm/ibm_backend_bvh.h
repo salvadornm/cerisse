@@ -43,7 +43,7 @@
 /// Uses a 1-ray fast path with lazy fallback to additional directions only
 /// when the primary ray hits a degenerate configuration (near-parallel face,
 /// vertex/edge grazing).  Most points resolve with a single BVH traversal;
-/// pathological cases fall back to 2-ray then 3-ray majority voting.
+/// ambiguous hits retry with a second axis and then an oblique ray.
 struct InsideTesterView {
     const Point*           verts_     = nullptr;
     const GpuArray<int,3>* faces_     = nullptr;
@@ -141,7 +141,14 @@ private:
                 Real v_val = inv_a * (dir[0]*q[0] + dir[1]*q[1] + dir[2]*q[2]);
                 if (v_val < -eps || u + v_val > Real(1.0)+eps) continue;
                 Real t = inv_a * (e2[0]*q[0] + e2[1]*q[1] + e2[2]*q[2]);
-                if (t > eps) crossings++;
+                if (t > eps) {
+                    // A shared edge or vertex can count one crossing more than
+                    // once. Retry with a different direction before using parity.
+                    if (u <= eps || v_val <= eps || u + v_val >= Real(1)-eps) {
+                        degenerate = true;
+                    }
+                    crossings++;
+                }
             } else {
                 if (top < MAX_STACK) stack[top++] = nd.left;
                 if (top < MAX_STACK) stack[top++] = nd.right;
