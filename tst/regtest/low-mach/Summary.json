@@ -1,0 +1,87 @@
+{
+  "all_passed": true,
+  "base_develop": "b76fd0c69255b1eaf5dfbf9597f0a12405b52339",
+  "tested_header_sha256": "c4fe52962c423ce87806f58c7bf53cb6dc60cb295b15d5909c18d8d22f94419a",
+  "environment": {
+    "architecture": "arm64",
+    "compiler": "Apple clang 21.0.0 (clang-2100.3.34.2)",
+    "mpi": "Open MPI 5.0.11",
+    "make": "GNU Make 4.4.1",
+    "python": "3.9.6",
+    "precision": "double",
+    "gpu_tested": false
+  },
+  "full_solver_runs": {
+    "1d": 10,
+    "2d": 3,
+    "3d": 20,
+    "total": 33
+  },
+  "saved_native_plotfiles_checked": 146,
+  "switch_compile_checks": 36,
+  "expected_compile_rejections": 3,
+  "formula": {
+    "unique_property_states": 36048,
+    "property_state_executions_including_sanitized_repeats": 72096,
+    "property_comparisons_including_sanitized_repeats": 2235276,
+    "switch_compile_cases": 36,
+    "expected_compile_rejections": 3,
+    "decimal_additional_states": 10000
+  },
+  "decimal_oracle": {
+    "status": "PASS",
+    "random_states": 10000,
+    "component_comparisons": 60000,
+    "oracle": "Python decimal with 80-digit precision; exact input binary64 conversion",
+    "max_error_scaled_by_input_component": "2.0588846639558281774497090632998760690695022136780769442264349759435008625681408E-16",
+    "tolerance": "3e-14",
+    "input_sha256": "73c789c053f9e9fd0819bd4baabb97e0c10bc6ab03e72ece2ccaabeb42d553de"
+  },
+  "face_2d": {
+    "pass": true,
+    "dimension": 2,
+    "random_face_pairs": 512,
+    "component_comparisons": 15435,
+    "max_relative_error": 8.43769e-15,
+    "tests": [
+      "uniform analytic flux both directions",
+      "corrected-energy discrimination",
+      "axis permutation",
+      "five positivity/NaN fallbacks both directions",
+      "independent transform/HLLC random flux",
+      "primitive recon_sys 0/1",
+      "disabled bypass"
+    ]
+  },
+  "max_3d_relative_mass_drift": 0.0,
+  "max_3d_relative_energy_drift": 0.0,
+  "preservation": {
+    "head_unchanged": true,
+    "status_unchanged": true,
+    "index_sha256_unchanged": true,
+    "staged_diff_sha256_unchanged": true,
+    "unstaged_diff_sha256_unchanged": true,
+    "source_hashes_unchanged": true,
+    "staged_paths": [
+      "src/rhs/ReconsHLLC.h"
+    ],
+    "original_header_sha256": "c4fe52962c423ce87806f58c7bf53cb6dc60cb295b15d5909c18d8d22f94419a",
+    "isolated_header_sha256": "c4fe52962c423ce87806f58c7bf53cb6dc60cb295b15d5909c18d8d22f94419a"
+  },
+  "raw_evidence_root": "<verification-root>",
+  "limits": [
+    "CPU/double precision only; no GPU qualification.",
+    "Full reconstructions executed: Godunov, PLM and WENO-Z5. Schemes 1-6 additionally receive class/switch compile checks.",
+    "Mach 0.01/0.001 use short fixed dimensional times, not a matched convective-time accuracy study.",
+    "Half-CFL run is a robustness check, not temporal convergence.",
+    "Sod comparison uses exact cell-centre samples, not cell-average projection or a convergence study.",
+    "Sanitizers cover direct header harnesses, not full instrumented solver builds.",
+    "No AMR, EB/IBM, reacting multi-species, or application-wide qualification.",
+    "No universal correctness proof, formal verification, or timing claim."
+  ],
+  "archive_file_count": 292,
+  "archive_sha256": "ba44ce2def88e57ebab62315b5b534040db6d678f685770d47238270d4556555",
+  "archive_bytes": 2052549,
+  "archive_scope": "Contribution patch and verification evidence; full source snapshots, Git snapshots and executables excluded.",
+  "path_notation": "Portable placeholders replace recorded local workspace roots; numerical values and outcomes are unchanged."
+}

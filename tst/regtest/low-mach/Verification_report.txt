@@ -1,0 +1,72 @@
+Cerisse low-Mach correction: expanded independent verification
+27 November 2026
+
+RESULT: all checks passed within the scope below.
+33 full CPU/MPI solver runs: 10 one-dimensional, 3 two-dimensional, 20 three-dimensional.
+146 saved native plotfiles checked for finite values and positive density/pressure.
+
+Isolation and preservation
+All builds, fixtures, modified test inputs, scripts and outputs are outside <cerisse-root>.
+Clean source: git archive of b76fd0c69255b1eaf5dfbf9597f0a12405b52339
+Candidate source: exact clean snapshot plus the current documented ReconsHLLC.h.
+All 85 tracked source-file hashes, HEAD, working diff, staged diff, index hash and Git status are unchanged.
+Only src/rhs/ReconsHLLC.h remains staged; .DS_Store remains unstaged; no test files enter the repository.
+No packages installed. Original solver source was not edited; no commits or pushes were made during testing.
+Existing AMReX dependency sources/objects were read or copied; Cerisse objects were rebuilt externally.
+Tested header SHA-256: c4fe52962c423ce87806f58c7bf53cb6dc60cb295b15d5909c18d8d22f94419a
+
+Compile-time configuration and correction algebra
+36 switch/class compile checks behave as expected, including 3 expected LM+characteristic rejections.
+Omitted switch defaults to false; explicit false works with primitive/characteristic reconstruction.
+12,016 state pairs in each of DIM1/DIM2/DIM3, repeated with ASan+UBSan.
+2,235,276 property comparisons: preserved means, scaled jumps, full velocity vector, tangential components, side exchange, sign reversal, permutations and sonic/supersonic limits.
+Independent 80-digit Decimal oracle: 10,000 additional states; 60,000 velocity components.
+Zero sanitizer diagnostics in these header harnesses.
+
+1D solver verification
+Sod clean develop / disabled / omitted: bitwise-identical fields at all 11 saved times.
+Sod LM-on with MPI1/MPI2: bitwise-identical fields at all saved times.
+Uniform low-Mach state and stationary contact preserved exactly.
+Uniform supersonic state preserved within 8.89e-16 absolute field error.
+Supersonic boosted Sod LM-on/off agrees within 2.45e-13 absolute field error.
+Independent exact Sod solution gives finite-grid consistency; detailed errors saved in sod-reference-results.json.
+
+2D header and solver verification
+512 randomized face-state pairs, both face directions, 15,435 component comparisons.
+Checks corrected-energy construction, analytic uniform flux, axis permutation, invalid reconstructed-state fallback, disabled bypass and recon_sys agreement.
+Optimized and ASan+UBSan face harnesses pass.
+64x64 periodic convecting vortex: LM-off MPI2, LM-on MPI2 and LM-on MPI1.
+All reach t=0.001 after 264 steps. MPI results are bitwise-identical at all saved times.
+Mass/energy relative drift is approximately 1e-14. LM-on/off initial fields match and final fields differ.
+
+3D solver verification
+Fresh 32-cubed WENO-Z5 runs reproduce the earlier LM-on/off final fields bit-for-bit at t=0.1.
+Fresh clean develop versus disabled correction: initial/final fields agree bit-for-bit.
+Omitted versus explicit-false switch: fields agree bit-for-bit.
+Primitive recon_sys0/recon_sys1: fields agree bit-for-bit.
+MPI1/MPI2/MPI4: fields agree bit-for-bit; different rank/FAB decompositions are exercised.
+Half-CFL run completes with finite, positive, conservative fields.
+Godunov and PLM reconstructions: LM-on/off runs pass.
+Mach 0.01 and 0.001: LM-on/off short runs pass.
+Longer 32-cubed TGV runs to t=0.2 pass with LM-on and LM-off:
+  weno5-off-32-t0.2: 1272 steps; final mean KE density 2.191621379425208
+  weno5-on-32-t0.2: 1278 steps; final mean KE density 2.7256265768619077
+Maximum relative mass drift across 3D runs: 0.000e+00
+Maximum relative total-energy drift across 3D runs: 0.000e+00
+
+What this supports
+Strong local evidence that the optional correction is integrated as intended, preserves tested disabled-mode behavior, and passes the listed implementation/regression/robustness checks.
+This is enough to present a documented, scoped implementation-verification result for review.
+It does not prove correctness for every flow or establish mesh convergence, general physical accuracy, GPU behavior, AMR/EB/IBM/reacting-flow qualification, or a performance benefit.
+A larger KE/enstrophy value alone is not an accuracy proof.
+
+Files and reproduction
+Summary.json contains structured counts, hashes and preservation checks.
+Verification_evidence.zip contains the contribution patch, test fixtures, scripts, commands, logs and detailed results.
+The archive excludes executables, object caches and raw binary plotfiles. The separate test executables have been removed. Raw plotfiles and retained object caches remain in the local verification workspace, whose relative location is:
+<verification-root>
+Full replay instructions are in the individual suite README files and recorded commands; shared AMReX remains at <cerisse-root>/lib/amrex.
+
+Environment: arm64 macOS; Apple clang21.0.0; OpenMPI5.0.11; GNU Make4.4.1; Python3.9.6; double precision.
+
+Sharing copy: workspace paths are normalized to portable placeholders. Full source and local Git snapshots are excluded from the archive. Numerical results and test outcomes are unchanged.
