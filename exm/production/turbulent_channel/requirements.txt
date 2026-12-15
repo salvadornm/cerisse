@@ -1,0 +1,5 @@
+numpy
+matplotlib
+yt
+pyvista
+vtk>=9.4

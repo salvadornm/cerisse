@@ -325,9 +325,7 @@ void CNS::read_params() {
 #ifdef AMREX_USE_GPIBM
   // IBM-specific input keywords (ib.* namespace)
   ParmParse ppib("ib");
-  if (!ppib.query("move", ib_move)) {
-    amrex::Abort("ib.move not specified (0=false, 1=true)");
-  }
+  ppib.query("move", ib_move);  // Stationary unless explicitly enabled.
   if (!ppib.query("plot_surf", plot_surf)) {
     amrex::Abort("ib.plot_surf not specified (0=false, 1=true)");
   }
