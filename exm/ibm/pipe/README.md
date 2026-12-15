@@ -17,7 +17,7 @@ DNS uses 256 × 67 × 256 points in azimuth, radius and axial distance.
 Here the nominal bulk speed is 35 m/s (Mach ≈ 0.10), reference density is
 1 kg/m³, ν = Uref D / 5300, and the wall is isothermal at 300 K.
 The gas has constant transport coefficients and Pr = 0.71. The solver uses
-fourth-order skew-symmetric convection with dissipation, second-order
+fourth-order skew-symmetric convection without artificial dissipation, fourth-order
 viscous fluxes, RK3 and no explicit SGS model. With Δx⁺ ≈ 8.45 and
 Δy⁺ = Δz⁺ ≈ 9.02 this is a coarse test of IBM behaviour. Near-wall
 gradients and turbulence intensities need a grid refinement study.
@@ -64,6 +64,51 @@ times. Budget approximately 9 GiB for periodic plots (every 1,000 steps)
 and 4.5 GiB for developing plots (every 2,000 steps), plus checkpoints.
 Periodic checkpoints are off by default. To enable them for a longer run
 append `amr.checkpoint_files_output=1 amr.check_file=plot/periodic_chk`.
+
+## Short periodic mass test
+
+[inputs_mass](inputs_mass) halves L to 0.375 m (3.75D) and uses 160 × 48 × 48
+cells. This halves the total cell count while keeping the original cell size,
+radius, forcing, transport, wall reconstruction, CFL 0.1 and RK3. The same STL
+covers both boxes. The initial perturbations scale with the box length, so
+compare the two schemes on the same short box. Use the long box for DNS.
+
+From this directory, generate the geometry if needed and use fresh output
+directories. Skew4 is the default. The alternative uses characteristic
+LLF–WENO-Z5. Both use fourth-order viscous derivatives.
+
+```sh
+python geometry.py
+make -j 8 SCHEME=skew
+make -j 8 SCHEME=weno5
+mkdir -p long_skew long_weno5
+mpiexec -n 5 ./main3d.gnu.MPI.ex inputs_mass amr.plot_file=long_skew/plt
+mpiexec -n 5 ./pipe-weno53d.gnu.MPI.ex inputs_mass amr.plot_file=long_weno5/plt
+python mass_balance.py long_skew long_weno5 -o schemes
+```
+
+The nominal end time is 20 ms with a 40,000-step limit. For a startup
+check append `max_step=500 amr.plot_int=100` to each run. Keep step zero.
+To compare saved Skew4 runs at fixed timestep and fixed CFL, use
+
+```sh
+python mass_balance.py plot_fixdt plot --skew-flux -o timesteps
+```
+
+The CSV and figure use physical time. The script integrates density over
+all `sld == 0` cell volumes, checks that the mask is stationary and
+reports 100 (M(t)/M(0) − 1). Negative values indicate net loss. With
+periodic ends, no wall penetration and no mass source, the target is zero.
+This tests the discrete fluid inventory, using whole cells at the curved
+wall. The common-time summary interpolates between adjacent snapshots
+and never extrapolates beyond the shorter run.
+
+Only use `--skew-flux` for nondissipative Skew runs. It reconstructs the
+instantaneous mass flux at y and z fluid/ghost crossings from saved states,
+using the two-point formula in `Skew.h::flux_dir_ibm`. Positive values
+mean net outward flow. This is a snapshot diagnostic, not a time integral
+of all RK stages. WENO uses a different numerical flux. Its mass drift is
+measured directly from density without this option.
 
 ## Compare with DNS and check development
 

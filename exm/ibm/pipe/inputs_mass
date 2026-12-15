@@ -1,0 +1,33 @@
+# Periodic mass balance test: 7.5R, same spacing as the 15R reference.
+max_step = 40000
+stop_time = 0.020
+cfl = 0.1
+
+cns.order_rk = 3
+cns.stages_rk = 3
+cns.lo_bc = -1 2 2
+cns.hi_bc = -1 2 2
+cns.nstep_screen_output = 100
+cns.verbose = 0
+amr.v       = 0
+cns.strict_positivity = 1
+
+geometry.is_periodic = 1 0 0
+geometry.coord_sys = 0
+geometry.prob_lo = 0 -0.06 -0.06
+geometry.prob_hi = 0.375 0.06 0.06
+
+ib.filename = ./pipe.stl
+ib.plot_surf = 0
+
+amr.n_cell = 160 48 48
+amr.max_level = 0
+amr.blocking_factor = 8
+amr.max_grid_size = 32
+amr.checkpoint_files_output = 0
+amr.check_file = chk
+amr.check_int = 20000
+amr.plot_files_output = 1
+amr.plot_file = plt
+amr.plot_int = 500
+amr.derive_plot_vars = pressure

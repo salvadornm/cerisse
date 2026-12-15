@@ -40,7 +40,8 @@ struct Skew {
 
 struct Drive {
   void src(const Geometry& geom, const MFIter& mfi, const Array4<const Real>& q,
-           const Array4<Real>& rhs, const ProbClosures*, Real, Real, const auto&) {
+           const Array4<Real>& rhs, const ProbClosures*, Real, Real,
+           const Array4<uint8_t>& /*geoMarkers*/) {
     if (!geom.isPeriodic(0)) return;
     // Fully developed pipe balance: -dp/dx = 2 tau_wall / R.
     ParallelFor(mfi.tilebox(), [=] AMREX_GPU_DEVICE(int i, int j, int k) noexcept {
@@ -50,7 +51,12 @@ struct Drive {
     });
   }
 };
-using ProbRHS = rhs_dt<skew_t<Skew,ProbClosures>, viscous_t<Transport,ProbClosures>, Drive>;
+#ifdef PIPE_WENO5
+using Convection = weno_t<ReconScheme::WenoZ5, ProbClosures>;
+#else
+using Convection = skew_t<Skew, ProbClosures>;
+#endif
+using ProbRHS = rhs_dt<Convection, viscous_t<Transport,ProbClosures>, Drive>;
 
 inline void inputs() {}
 

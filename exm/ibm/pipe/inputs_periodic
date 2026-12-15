@@ -1,6 +1,11 @@
 # 15R periodic pipe, constant force targeting Re_tau = 180.3.
-max_step = 200000
-time_step = 1.0e-6
+#max_step = 200000
+#time_step = 1.0e-6
+
+max_step = 400000
+stop_time = 0.2
+cfl = 0.1
+
 cns.order_rk = 3
 cns.stages_rk = 3
 cns.lo_bc = -1 2 2
