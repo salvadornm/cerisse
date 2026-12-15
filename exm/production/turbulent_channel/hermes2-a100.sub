@@ -1,0 +1,13 @@
+universe = vanilla
+executable = run-hermes2-a100.sh
+arguments = "$(ClusterId).$(ProcId) '$(solver)' $(mode:pilot)"
+environment = "CERISSE_CONDA_EXE='$ENV(CERISSE_CONDA_EXE)'"
+should_transfer_files = NO
+
+log = channel-$(ClusterId).$(ProcId).condor.log
+output = channel-$(ClusterId).$(ProcId).out
+error = channel-$(ClusterId).$(ProcId).err
+
+request_gpus = 1
++Architecture = "A100"
+queue 1

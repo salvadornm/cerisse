@@ -7,6 +7,12 @@ uniform cells (201,326,592 total). The spacings are 56.00, 53.48 and
 56.00 µm. A maximum box size of 64 gives 768 boxes before any additional
 splitting for load balance.
 
+
+## Cost
+
+Real time of 10000 steps of medium mesh(768 x 128 x 256)  is approx. 54 mins (185 steps/min) with 1 GPU A100 using CUDA12
+
+
 ## Run on a cluster
 
 From this directory with AMReX available in lib/amrex and an MPI compiler

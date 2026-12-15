@@ -107,15 +107,12 @@ class ChannelDiffusion : public viscous_t<ViscousParameters, ProbClosures> {
         const Real ti = q(i,interior,k,C::QT);
         mu = 2 * cls->visc(wall_temperature) - cls->visc(ti);
         conductivity = 2 * cls->cond(wall_temperature) - cls->cond(ti);
-        if constexpr (CHANNEL_WALE) {
-          const Real mut = wale(i,interior,k,q,dxinv,delta);
-          mu -= mut;
-          conductivity -= cls->cp * mut;
-        }
-      } else if constexpr (CHANNEL_WALE) {
-        const Real mut = wale(i,j,k,q,dxinv,delta);
-        mu += mut;
-        conductivity += cls->cp * mut;  // turbulent Prandtl number = 1
+#if CHANNEL_WALE
+    const Real mut = wale(i,interior,k,q,dxinv,delta);
+    const Real signed_mut = j == interior ? mut : -mut;
+    mu += signed_mut;
+    conductivity += cls->cp * signed_mut;
+#endif        
       }
       coeff(i,j,k,C::CMU) = mu;
       coeff(i,j,k,C::CLAM) = conductivity;
